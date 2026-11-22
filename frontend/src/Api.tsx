@@ -47,7 +47,9 @@ api.interceptors.response.use(
       error.response &&
       error.response.status === 401 &&
       !originalRequest._retry &&
-      !originalRequest.url.includes("/auth/refresh")
+      // A 401 from login/register/Google sign-in means bad credentials, not an
+      // expired session — let the page show the error instead of redirecting.
+      !/\/auth\/(refresh|login|register|google)/.test(originalRequest.url ?? "")
     ) {
       originalRequest._retry = true;
 
