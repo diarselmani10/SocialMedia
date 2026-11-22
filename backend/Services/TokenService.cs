@@ -12,8 +12,13 @@ namespace backend.Services;
 public class TokenService : ITokenService
 {
     private readonly IConfiguration _config;
+    private readonly ILogger<TokenService>? _logger;
 
-    public TokenService(IConfiguration config) => _config = config;
+    public TokenService(IConfiguration config, ILogger<TokenService>? logger = null)
+    {
+        _config = config;
+        _logger = logger;
+    }
 
     public string GenerateAccessToken(User user)
     {
@@ -64,8 +69,15 @@ public class TokenService : ITokenService
 
             return payload;
         }
-        catch (InvalidJwtException)
+        catch (InvalidJwtException ex)
         {
+            _logger?.LogWarning("Google ID token rejected: {Reason}", ex.Message);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            // e.g. Google's signing keys couldn't be fetched, or ClientId is misconfigured.
+            _logger?.LogError(ex, "Google ID token validation failed unexpectedly");
             return null;
         }
     }
