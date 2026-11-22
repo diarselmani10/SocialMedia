@@ -44,18 +44,34 @@ export default function Login() {
   };
 
   useEffect(() => {
-    if (!window.google || !googleButtonRef.current) return;
+    // The Google script loads async, so it may not be ready when this page
+    // mounts. Poll briefly until it is, then render the button once.
+    let cancelled = false;
+    let attempts = 0;
 
-    window.google.accounts.id.initialize({
-      client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-      callback: handleGoogleResponse,
-    });
+    const renderGoogleButton = () => {
+      if (cancelled || !googleButtonRef.current) return;
+      if (!window.google?.accounts?.id) {
+        if (attempts++ < 50) setTimeout(renderGoogleButton, 100);
+        return;
+      }
 
-    window.google.accounts.id.renderButton(googleButtonRef.current, {
-      theme: "outline",
-      size: "large",
-      width: 320,
-    });
+      window.google.accounts.id.initialize({
+        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        callback: handleGoogleResponse,
+      });
+
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        theme: "outline",
+        size: "large",
+        width: 320,
+      });
+    };
+
+    renderGoogleButton();
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
