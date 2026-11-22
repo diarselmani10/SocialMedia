@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../Api";
 import { getAccessToken } from "../tokenStore";
+import { HUB_ORIGIN } from "../apiBase";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/useAuth";
 import * as signalR from "@microsoft/signalr";
@@ -103,7 +104,7 @@ export default function Messages() {
     if (!user?.userId) return;
 
     const connection = new signalR.HubConnectionBuilder()
-      .withUrl(`${import.meta.env.VITE_API_URL}/hubs/chat`, {
+      .withUrl(`${HUB_ORIGIN}/hubs/chat`, {
         accessTokenFactory: () => getAccessToken() ?? "",
       })
       .withAutomaticReconnect()

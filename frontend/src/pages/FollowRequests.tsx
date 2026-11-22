@@ -1,6 +1,7 @@
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { type FollowRequest } from "../types/Follow";
 import api from "../Api";
+import { Link } from "react-router-dom";
 
 async function fetchFollowRequests(): Promise<FollowRequest[]> {
   const response = await api.get("/follow/requests");
@@ -53,7 +54,7 @@ export default function FollowRequests() {
               />
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-gray-900 truncate">
-                  <a href={`/user/${request.id}`}>{request.username}</a>
+                  <Link to={`/user/${request.id}`}>{request.username}</Link>
                 </p>
                 <p className="text-sm text-gray-500">
                   {new Date(request.createdAt).toLocaleDateString()}

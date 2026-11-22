@@ -2,6 +2,7 @@ import api from "../Api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { type Following } from "../types/Follow";
+import { Link } from "react-router-dom";
 
 async function fetchFollowing(): Promise<Following[]> {
   const response = await api.get("/follow/following");
@@ -51,7 +52,7 @@ export default function Following() {
               />
               <span className="font-medium flex-1">
                 {" "}
-                <a href={`/user/${user.followingId}`}>{user.username}</a>
+                <Link to={`/user/${user.followingId}`}>{user.username}</Link>
               </span>
               <button
                 onClick={() => unfollowMutation.mutate(user.followingId)}

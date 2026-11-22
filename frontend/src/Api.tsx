@@ -1,8 +1,9 @@
 import axios from "axios";
 import { getAccessToken, setAccessToken } from "./tokenStore";
+import { API_ORIGIN } from "./apiBase";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL + "/api",
+  baseURL: API_ORIGIN + "/api",
   withCredentials: true,
 });
 
@@ -22,7 +23,7 @@ export async function refreshAccessToken(): Promise<string> {
   if (!refreshPromise) {
     refreshPromise = axios
       .post(
-        import.meta.env.VITE_API_URL + "/api/auth/refresh",
+        API_ORIGIN + "/api/auth/refresh",
         {},
         { withCredentials: true },
       )

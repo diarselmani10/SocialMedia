@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import api from "../Api";
@@ -46,13 +46,13 @@ const Navbar = () => {
     <nav className="sticky top-0 z-50 border-b border-hairline-soft bg-white">
       <div className="mx-auto flex min-h-16 max-w-5xl flex-col px-4 md:flex-row md:items-center md:justify-between">
         <div className="flex h-16 w-full items-center justify-between md:w-auto">
-          <a
-            href="/"
+          <Link
+            to="/"
             onClick={() => setIsOpen(false)}
             className="text-xl font-medium tracking-tight text-ink-deep"
           >
             SocialMedia
-          </a>
+          </Link>
 
           {user && (
             <button

@@ -6,6 +6,7 @@ import { AuthContext } from "./AuthContext.js";
 import type { AuthContextType, DecodedToken, User } from "../types/Auth.ts";
 import { refreshAccessToken } from "../Api";
 import { setAccessToken } from "../tokenStore";
+import { API_ORIGIN } from "../apiBase";
 
 function userFromToken(token: string): User {
   const decoded: DecodedToken = jwtDecode(token);
@@ -44,7 +45,7 @@ export default function AuthProvider({
   const logout = async () => {
     try {
       await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/auth/logout`,
+        `${API_ORIGIN}/api/auth/logout`,
         {},
         { withCredentials: true },
       );

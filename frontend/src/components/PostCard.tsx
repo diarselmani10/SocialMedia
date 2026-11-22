@@ -3,6 +3,7 @@ import api from "../Api";
 import type { Post, Comment } from "../types/Home";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { mapCachedPosts, type PostPages } from "../hooks/usePostList";
+import { Link } from "react-router-dom";
 
 function optimizeCloudinaryUrl(url: string, width = 700, height = 394): string {
   if (!url?.includes("res.cloudinary.com")) return url;
@@ -148,9 +149,9 @@ export default function PostCard({ post, currentUserId }: PostCardProps) {
           alt={`${post.username}'s avatar`}
           className="h-10 w-10 rounded-full object-cover"
         />
-        <a href={profileHref} className="text-base font-bold text-ink-deep">
+        <Link to={profileHref} className="text-base font-bold text-ink-deep">
           {post.username}
-        </a>
+        </Link>
 
         <span className="ml-auto text-xs text-steel">
           {new Date(post.createdAt).toLocaleDateString()}

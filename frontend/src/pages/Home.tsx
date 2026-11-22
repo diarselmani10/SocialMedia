@@ -6,6 +6,7 @@ import type { SearchUser, Friend } from "../types/UserProfile";
 import PostCard from "../components/PostCard";
 import LoadMoreButton from "../components/LoadMoreButton";
 import { usePostList, type PostPages } from "../hooks/usePostList";
+import { Link } from "react-router-dom";
 
 async function searchUsers(query: string): Promise<SearchUser[]> {
   const response = await api.get(`/user/search?query=${query}`);
@@ -191,9 +192,9 @@ export default function Home() {
             {searchedUsers.length > 0 && searchQuery.length > 0 && (
               <div className="absolute left-0 top-full z-20 mt-2 w-full overflow-hidden rounded-2xl border border-hairline-soft bg-white shadow-panel">
                 {searchedUsers.map((u) => (
-                  <a
+                  <Link
                     key={u.id}
-                    href={`/user/${u.id}`}
+                    to={`/user/${u.id}`}
                     className="flex items-center gap-3 px-4 py-2.5 active:bg-surface-soft"
                   >
                     <img
@@ -203,7 +204,7 @@ export default function Home() {
                     <p className="text-sm font-bold text-ink-deep">
                       {u.username}
                     </p>
-                  </a>
+                  </Link>
                 ))}
               </div>
             )}

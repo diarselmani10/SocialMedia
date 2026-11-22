@@ -5,6 +5,7 @@ import { useState } from "react";
 import PostCard from "../components/PostCard";
 import LoadMoreButton from "../components/LoadMoreButton";
 import { usePostList } from "../hooks/usePostList";
+import { Link } from "react-router-dom";
 
 interface UserProfile {
   id: number;
@@ -160,23 +161,23 @@ export default function Profile() {
                 <strong className="text-ink-deep">
                   {profile.followersCount}
                 </strong>{" "}
-                <a
-                  href="/followers"
+                <Link
+                  to="/followers"
                   className="underline-offset-2 hover:underline"
                 >
                   followers
-                </a>
+                </Link>
               </span>
               <span>
                 <strong className="text-ink-deep">
                   {profile.followingCount}
                 </strong>{" "}
-                <a
-                  href="/following"
+                <Link
+                  to="/following"
                   className="underline-offset-2 hover:underline"
                 >
                   following
-                </a>
+                </Link>
               </span>
               <span>
                 <strong className="text-ink-deep">{profile.postsCount}</strong>{" "}

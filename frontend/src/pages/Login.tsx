@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import api from "../Api";
 import { useAuth } from "../context/useAuth";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import { LoginSchema } from "../schemas/login";
 
@@ -169,12 +169,12 @@ export default function Login() {
         )}
         <p className="text-sm text-gray-600 dark:text-gray-400 mt-4">
           Don't have an account?{" "}
-          <a
-            href="/register"
+          <Link
+            to="/register"
             className="text-blue-600 dark:text-blue-400 hover:underline"
           >
             Register here
-          </a>
+          </Link>
         </p>
       </form>
     </div>

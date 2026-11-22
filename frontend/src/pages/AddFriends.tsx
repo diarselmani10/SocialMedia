@@ -1,5 +1,6 @@
 import api from "../Api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 
 interface Friend {
   id: number;
@@ -59,7 +60,7 @@ export default function AddFriends() {
               />
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-gray-900 truncate">
-                  <a href={`/user/${friend.id}`}>{friend.username}</a>
+                  <Link to={`/user/${friend.id}`}>{friend.username}</Link>
                 </p>
                 <p className="text-sm text-gray-500 truncate">
                   {friend.bio || "No bio"}
