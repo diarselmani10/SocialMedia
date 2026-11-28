@@ -1,104 +1,76 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Route,
+  Routes,
+} from "react-router-dom";
 import AuthProvider from "./context/AuthProvider";
+import { ToastProvider } from "./context/ToastContext";
 import ProtectedRoute from "./helpers/ProtectedRoutes";
+import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Profile from "./pages/Profile.tsx";
-import Layout from "./components/Layout";
-import FollowRequests from "./pages/FollowRequests";
-import AddFriends from "./pages/AddFriends";
-import Following from "./pages/Following";
-import Followers from "./pages/Followers";
-import UserProfiles from "./pages/UserProfiles.tsx";
-import Notifications from "./pages/Notifications.tsx";
-import Messages from "./pages/Messages.tsx";
+import Explore from "./pages/Explore";
+import Notifications from "./pages/Notifications";
+import Messages from "./pages/Messages";
+import ProfilePage from "./pages/ProfilePage";
+import PostDetail from "./pages/PostDetail";
+import TagPage from "./pages/TagPage";
+import Connections from "./pages/Connections";
+import MentionRedirect from "./pages/MentionRedirect";
+import NotFound from "./pages/NotFound";
 
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            {/* Protected routes */}
+      <ToastProvider>
+        <Router>
+          <Routes>
+            {/* Everything inside the app frame requires being logged in */}
             <Route
-              path="/"
               element={
                 <ProtectedRoute>
-                  <Home />
+                  <Layout />
                 </ProtectedRoute>
               }
-            />
-            <Route
-              path="/myprofile"
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/followrequests"
-              element={
-                <ProtectedRoute>
-                  <FollowRequests />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/addfriends"
-              element={
-                <ProtectedRoute>
-                  <AddFriends />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/following"
-              element={
-                <ProtectedRoute>
-                  <Following />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/followers"
-              element={
-                <ProtectedRoute>
-                  <Followers />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/user/:id"
-              element={
-                <ProtectedRoute>
-                  <UserProfiles />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/notifications"
-              element={
-                <ProtectedRoute>
-                  <Notifications />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/messages"
-              element={
-                <ProtectedRoute>
-                  <Messages />
-                </ProtectedRoute>
-              }
-            />
-          </Route>
+            >
+              <Route path="/" element={<Home />} />
+              <Route path="/explore" element={<Explore />} />
+              <Route path="/notifications" element={<Notifications />} />
+              <Route path="/messages" element={<Messages />} />
+              <Route path="/myprofile" element={<ProfilePage own />} />
+              <Route path="/user/:id" element={<ProfilePage />} />
+              <Route path="/u/:username" element={<MentionRedirect />} />
+              <Route path="/post/:id" element={<PostDetail />} />
+              <Route path="/tag/:tag" element={<TagPage />} />
+              <Route
+                path="/followers"
+                element={<Connections kind="followers" />}
+              />
+              <Route
+                path="/following"
+                element={<Connections kind="following" />}
+              />
 
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-        </Routes>
-      </Router>
+              {/* Old addresses keep working */}
+              <Route
+                path="/addfriends"
+                element={<Navigate to="/explore?tab=people" replace />}
+              />
+              <Route
+                path="/followrequests"
+                element={<Navigate to="/notifications?tab=requests" replace />}
+              />
+
+              <Route path="*" element={<NotFound />} />
+            </Route>
+
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Routes>
+        </Router>
+      </ToastProvider>
     </AuthProvider>
   );
 }

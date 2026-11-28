@@ -9,7 +9,8 @@ import {
   IncomingMessageSchema,
   MessageContentSchema,
 } from "../schemas/messages";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import Avatar from "../components/Avatar";
 import { ArrowLeft, MessageCircle, Send } from "lucide-react";
 import { timeAgo } from "../utils/timeAgo";
 
@@ -167,13 +168,13 @@ export default function Messages() {
   const showChat = !!selectedConversationId;
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-4rem-4.5rem)] max-w-6xl overflow-hidden md:my-6 md:h-[calc(100dvh-4rem-3rem)] md:rounded-3xl md:border md:border-hairline-soft md:shadow-panel">
+    <div className="flex h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] w-full overflow-hidden bg-surface md:h-dvh md:max-w-[960px] md:border-x md:border-hairline-soft">
       {/* Conversation list */}
       <div
-        className={`${showChat ? "hidden md:flex" : "flex"} w-full flex-col border-r border-hairline-soft bg-surface md:w-80`}
+        className={`${showChat ? "hidden md:flex" : "flex"} w-full flex-col border-r border-hairline-soft bg-surface md:w-[340px] md:shrink-0`}
       >
-        <div className="border-b border-hairline-soft p-5">
-          <h1 className="text-2xl font-extrabold">Messages</h1>
+        <div className="flex min-h-14 items-center border-b border-hairline-soft px-4">
+          <h1 className="text-xl font-extrabold">Messages</h1>
         </div>
 
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
@@ -189,10 +190,9 @@ export default function Messages() {
                     onClick={() => startConversation(u.followingId)}
                     className="flex shrink-0 flex-col items-center gap-1.5"
                   >
-                    <img
-                      src={u.profilePic || "/default-avatar.png"}
-                      className="h-14 w-14 rounded-full object-cover ring-2 ring-primary/30 ring-offset-2 ring-offset-surface transition hover:ring-primary"
-                    />
+                    <span className="rounded-full p-0.5 ring-2 ring-primary/30 transition hover:ring-primary">
+                      <Avatar src={u.profilePic} name={u.username} size={52} />
+                    </span>
                     <span className="max-w-14 truncate text-center text-xs text-charcoal">
                       {u.username}
                     </span>
@@ -224,9 +224,10 @@ export default function Messages() {
                         : "hover:bg-surface-soft"
                     }`}
                   >
-                    <img
-                      src={conv.otherUser.profilePic || "/default-avatar.png"}
-                      className="h-12 w-12 shrink-0 rounded-full object-cover"
+                    <Avatar
+                      src={conv.otherUser.profilePic}
+                      name={conv.otherUser.username}
+                      size={48}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
@@ -260,7 +261,7 @@ export default function Messages() {
 
       {/* Chat pane */}
       <div
-        className={`${showChat ? "flex" : "hidden md:flex"} flex-1 flex-col bg-canvas md:bg-surface`}
+        className={`${showChat ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col bg-surface`}
       >
         {selectedConversation ? (
           <>
@@ -272,16 +273,24 @@ export default function Messages() {
               >
                 <ArrowLeft size={20} />
               </button>
-              <img
-                src={
-                  selectedConversation.otherUser.profilePic ||
-                  "/default-avatar.png"
-                }
-                className="h-10 w-10 rounded-full object-cover"
-              />
-              <p className="text-base font-bold text-ink-deep">
-                {selectedConversation.otherUser.username}
-              </p>
+              <Link
+                to={`/user/${selectedConversation.otherUser.id}`}
+                className="flex min-w-0 items-center gap-3"
+              >
+                <Avatar
+                  src={selectedConversation.otherUser.profilePic}
+                  name={selectedConversation.otherUser.username}
+                  size={40}
+                />
+                <span className="min-w-0">
+                  <span className="block truncate text-base font-bold text-ink-deep hover:underline">
+                    {selectedConversation.otherUser.username}
+                  </span>
+                  <span className="block truncate text-[13px] text-stone">
+                    @{selectedConversation.otherUser.username}
+                  </span>
+                </span>
+              </Link>
             </div>
 
             <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-5">

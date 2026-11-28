@@ -17,5 +17,13 @@ export interface Post {
   profilePic: string | null;
   likesCount: number;
   isLikedByCurrentUser: boolean;
+  commentsCount: number;
+  /** Only filled for a single post (GET /post/:id). */
   comments: Comment[];
+}
+
+export interface TrendingTag {
+  tag: string;
+  postCount: number;
+  peopleCount: number;
 }

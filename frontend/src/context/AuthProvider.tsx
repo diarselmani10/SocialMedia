@@ -11,7 +11,8 @@ import { API_ORIGIN } from "../apiBase";
 function userFromToken(token: string): User {
   const decoded: DecodedToken = jwtDecode(token);
   return {
-    userId: decoded.userId,
+    // The JWT carries the id as a string; normalise so cache keys like ["user", id] match.
+    userId: Number(decoded.userId),
     username: decoded.username,
     email: decoded.email,
   };

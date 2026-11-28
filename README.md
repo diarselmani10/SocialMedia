@@ -11,7 +11,12 @@ This is a full-stack, real-time social media platform designed to connect users 
 * **Robust Social Graph:** Comprehensive follow system featuring explicit pending, accepted, and rejected request workflows.
 * **Dynamic Feed & Engagement:** Personalized post feeds with support for text content, likes, nesting comments, and media.
 * **Media Management:** Seamless image uploading and processing integrated directly with **Cloudinary**.
-* **Instant Notifications:** Real-time push alerts for likes, comments, and incoming connection requests.
+* **Notifications:** Likes, comments and accepted requests show who acted and link to the post; follow requests have their own tab.
+* **Following & Discover Feeds:** A timeline of people you follow plus a Discover tab with everyone's posts, loaded with infinite scroll.
+* **Hashtags, Mentions & Trending:** `#tags` and `@mentions` become links, hashtag pages list matching posts, and a Trending panel ranks the tags people are using.
+* **Posts & Threads:** Single-post pages with reply threads, share links, an image viewer and double-tap to like.
+* **Profiles:** Cover, bio with links, join date, follower counts, and Posts / Media tabs.
+* **Responsive App Shell:** Left sidebar on desktop, icon rail on tablets, bottom tabs and a compose button on phones; light and dark themes.
 
 ---
 

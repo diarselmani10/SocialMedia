@@ -1,0 +1,117 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { Hash, Search } from "lucide-react";
+import api from "../Api";
+import Avatar from "./Avatar";
+import type { SearchUser } from "../types/UserProfile";
+
+const TAG = /^#?([\p{L}\p{N}_]*\p{L}[\p{L}\p{N}_]*)$/u;
+
+/** Search people by name; "#something" offers the hashtag page. */
+export default function SearchBox({
+  autoFocus = false,
+}: {
+  autoFocus?: boolean;
+}) {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(query.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) =>
+      !ref.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  const userQuery = debounced.replace(/^[@#]/, "");
+  const { data: users = [] } = useQuery<SearchUser[]>({
+    queryKey: ["searchedUsers", userQuery],
+    queryFn: async () =>
+      (await api.get("/user/search", { params: { query: userQuery } })).data,
+    enabled: userQuery.length > 0 && !debounced.startsWith("#"),
+  });
+
+  const tag = query.trim().match(TAG)?.[1];
+  const showResults = open && query.trim().length > 0;
+
+  const goToTag = () => {
+    if (!tag) return;
+    setOpen(false);
+    navigate(`/tag/${encodeURIComponent(tag)}`);
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <Search
+        size={18}
+        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone"
+      />
+      <input
+        type="search"
+        autoFocus={autoFocus}
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && query.trim().startsWith("#")) goToTag();
+          if (e.key === "Escape") setOpen(false);
+        }}
+        placeholder="Search people or #tags"
+        aria-label="Search people or hashtags"
+        className="search-pill h-11 pl-11"
+      />
+      {showResults && (
+        <div className="animate-pop-in absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-hairline-soft bg-surface p-1.5 shadow-float">
+          {tag && (
+            <button
+              onClick={goToTag}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-surface-soft"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-primary-deep">
+                <Hash size={18} />
+              </span>
+              <span className="text-[15px] font-semibold text-ink-deep">
+                Posts with #{tag}
+              </span>
+            </button>
+          )}
+          {users.map((u) => (
+            <Link
+              key={u.id}
+              to={`/user/${u.id}`}
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-surface-soft"
+            >
+              <Avatar src={u.profilePic} name={u.username} size={36} />
+              <span className="min-w-0">
+                <span className="block truncate text-[15px] font-bold text-ink-deep">
+                  {u.username}
+                </span>
+                <span className="block truncate text-[13px] text-stone">
+                  {u.bio || `@${u.username}`}
+                </span>
+              </span>
+            </Link>
+          ))}
+          {!tag && users.length === 0 && debounced === query.trim() && (
+            <p className="px-3 py-3 text-sm text-steel">
+              No people match “{query.trim()}”.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

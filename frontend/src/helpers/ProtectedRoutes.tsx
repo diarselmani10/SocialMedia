@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { type JSX } from "react";
 import { useAuth } from "../context/useAuth.js";
+import { LogoMark } from "../components/Logo";
 
 export default function ProtectedRoute({
   children,
@@ -11,7 +12,17 @@ export default function ProtectedRoute({
   const location = useLocation();
 
   if (loading) {
-    return <p className="text-center mt-8">Loading...</p>;
+    return (
+      <div
+        className="flex min-h-dvh items-center justify-center"
+        aria-busy="true"
+        aria-label="Loading"
+      >
+        <div className="animate-pulse">
+          <LogoMark size={56} />
+        </div>
+      </div>
+    );
   }
 
   if (!user) {
