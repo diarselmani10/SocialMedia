@@ -71,7 +71,7 @@ export default function UserProfile() {
   });
 
   if (profileLoading || postsLoading)
-    return <p className="mt-8 text-center text-steel">Loading...</p>;
+    return <p className="mt-16 text-center text-steel">Loading profile…</p>;
   if (profileError || !profile)
     return <p className="mt-8 text-center text-steel">User not found</p>;
 
@@ -84,16 +84,22 @@ export default function UserProfile() {
         : "Follow";
 
   return (
-    <div className="mx-auto max-w-2xl p-4 md:py-8">
-      <div className="card mb-8 rounded-3xl p-8">
-        <div className="flex items-start gap-6">
+    <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
+      <div className="card mb-8 overflow-hidden">
+        <div
+          className="h-28 bg-gradient-to-br from-primary via-[#a66cff] to-accent sm:h-36"
+          aria-hidden="true"
+        />
+        <div className="flex items-start gap-4 px-5 pb-6 sm:gap-6 sm:px-8">
           <img
             src={profile.profilePic || "/default-avatar.png"}
-            className="h-24 w-24 shrink-0 rounded-full object-cover"
+            className="avatar -mt-12 h-24 w-24 ring-4 sm:h-28 sm:w-28"
           />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h1 className="text-3xl">{profile.username}</h1>
+              <h1 className="truncate text-2xl font-extrabold sm:text-3xl">
+                {profile.username}
+              </h1>
               <div className="flex gap-2">
                 {!isOwner && (
                   <button
@@ -139,9 +145,9 @@ export default function UserProfile() {
         </div>
       </div>
 
-      <h2 className="mb-4 text-2xl">Posts</h2>
+      <h2 className="mb-4 text-xl font-bold">Posts</h2>
       {posts.length === 0 ? (
-        <p className="text-steel">No posts yet.</p>
+        <p className="card px-6 py-10 text-center text-steel">No posts yet.</p>
       ) : (
         posts.map((post) => (
           <PostCard

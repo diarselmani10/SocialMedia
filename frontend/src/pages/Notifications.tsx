@@ -1,4 +1,5 @@
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import { timeAgo } from "../utils/timeAgo";
 import api from "../Api";
 
 type Notification = {
@@ -30,14 +31,14 @@ export default function Notifications() {
   });
 
   return (
-    <div className="max-w-2xl mx-auto p-4">
+    <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-medium">Notifications</h1>
+        <h1 className="page-title">Notifications</h1>
         {notifications.length > 0 && (
           <button
             onClick={() => markAllRead()}
             disabled={isPending}
-            className="text-sm text-blue-500 hover:text-blue-600 disabled:opacity-50"
+            className="text-sm font-semibold text-primary-deep hover:underline disabled:opacity-50"
           >
             Mark all as read
           </button>
@@ -45,21 +46,23 @@ export default function Notifications() {
       </div>
 
       {notifications.length === 0 ? (
-        <p className="text-gray-500 text-center mt-8">No notifications.</p>
+        <p className="card px-6 py-10 text-center text-steel">
+          No notifications.
+        </p>
       ) : (
         <ul className="space-y-3">
           {notifications.map((notification) => (
             <li
               key={notification.id}
-              className={`p-4 rounded-lg border ${
+              className={`rounded-2xl border p-4 transition-colors ${
                 notification.isRead
-                  ? "bg-white border-gray-100 text-gray-500"
-                  : "bg-blue-50 border-blue-100 text-gray-900"
+                  ? "border-hairline-soft bg-surface text-steel"
+                  : "border-primary/20 bg-primary-soft text-ink-deep"
               }`}
             >
-              <p className="text-sm">{notification.message}</p>
-              <p className="text-xs text-gray-400 mt-1">
-                {new Date(notification.createdAt).toLocaleDateString()}
+              <p className="text-sm font-medium">{notification.message}</p>
+              <p className="mt-1 text-xs text-stone">
+                {timeAgo(notification.createdAt)}
               </p>
             </li>
           ))}

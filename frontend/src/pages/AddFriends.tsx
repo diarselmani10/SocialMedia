@@ -35,38 +35,37 @@ export default function AddFriends() {
   });
 
   if (isLoading)
-    return <p className="text-center mt-8 text-gray-500">Loading...</p>;
+    return <p className="text-center mt-8 text-steel">Loading...</p>;
   if (isError)
     return (
-      <p className="text-center mt-8 text-red-500">Failed to load users.</p>
+      <p className="text-center mt-8 text-critical">Failed to load users.</p>
     );
 
   return (
-    <div className="max-w-2xl mx-auto p-4">
-      <h1 className="text-2xl font-medium mb-6">Add Friends</h1>
+    <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
+      <h1 className="page-title mb-6">Add Friends</h1>
       {friends.length === 0 ? (
-        <p className="text-gray-500 text-center mt-8">No users to add.</p>
+        <p className="card px-6 py-10 text-center text-steel">
+          No users to add.
+        </p>
       ) : (
         <div className="flex flex-col gap-3">
           {friends.map((friend) => (
-            <div
-              key={friend.id}
-              className="flex items-center gap-4 bg-white border border-gray-100 rounded-xl p-4"
-            >
+            <div key={friend.id} className="card flex items-center gap-4 p-4">
               <img
                 src={friend.profilePic || "/default-avatar.png"}
                 alt={friend.username}
-                className="w-12 h-12 rounded-full object-cover shrink-0"
+                className="avatar h-12 w-12"
               />
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-gray-900 truncate">
+                <p className="truncate font-bold text-ink-deep hover:underline">
                   <Link to={`/user/${friend.id}`}>{friend.username}</Link>
                 </p>
-                <p className="text-sm text-gray-500 truncate">
+                <p className="text-sm text-steel truncate">
                   {friend.bio || "No bio"}
                 </p>
                 {friend.followsYou && ( // 👈 "Follows you" badge
-                  <span className="text-xs text-blue-500 font-medium">
+                  <span className="mt-1 inline-block rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-deep">
                     Follows you
                   </span>
                 )}
@@ -77,7 +76,7 @@ export default function AddFriends() {
                   followMutation.isPending &&
                   followMutation.variables === friend.id
                 } // 👈 per-user
-                className="shrink-0 px-4 py-1.5 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="btn-primary btn-compact shrink-0"
               >
                 {followMutation.isPending &&
                 followMutation.variables === friend.id

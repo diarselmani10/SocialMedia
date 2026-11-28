@@ -12,7 +12,7 @@ export interface DecodedToken {
 export interface AuthContextType {
   user: User | null;
   login: (token: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
   loading: boolean;
 }

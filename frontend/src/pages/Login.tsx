@@ -4,10 +4,31 @@ import { useAuth } from "../context/useAuth";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import { LoginSchema } from "../schemas/login";
+import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
+import AuthShell from "../components/AuthShell";
+import PasswordInput from "../components/PasswordInput";
+
+type FieldErrors = Partial<Record<"email" | "password", string>>;
+
+// Minimal typing for the Google Identity Services script loaded in index.html.
+interface GoogleIdentity {
+  accounts: {
+    id: {
+      initialize(options: {
+        client_id: string;
+        callback: (response: { credential: string }) => void;
+      }): void;
+      renderButton(
+        element: HTMLElement,
+        options: Record<string, unknown>,
+      ): void;
+    };
+  };
+}
 
 declare global {
   interface Window {
-    google: any;
+    google?: GoogleIdentity;
   }
 }
 
@@ -17,6 +38,7 @@ export default function Login() {
   const [pending, setPending] = useState(false);
   const { login } = useAuth();
   const [isError, setIsError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const navigate = useNavigate();
   const googleButtonRef = useRef<HTMLDivElement>(null);
 
@@ -62,8 +84,13 @@ export default function Login() {
       });
 
       window.google.accounts.id.renderButton(googleButtonRef.current, {
-        theme: "outline",
+        theme:
+          document.documentElement.dataset.theme === "dark"
+            ? "filled_black"
+            : "outline",
         size: "large",
+        shape: "pill",
+        text: "continue_with",
         width: 320,
       });
     };
@@ -79,9 +106,16 @@ export default function Login() {
     e.preventDefault();
     const result = LoginSchema.safeParse({ email, password });
     if (!result.success) {
-      setIsError("Please enter valid email and password.");
+      const errors: FieldErrors = {};
+      for (const issue of result.error.issues) {
+        const field = issue.path[0] as keyof FieldErrors;
+        errors[field] ??= issue.message;
+      }
+      setFieldErrors(errors);
       return;
     }
+    setFieldErrors({});
+    setIsError(null);
 
     try {
       setPending(true);
@@ -103,80 +137,97 @@ export default function Login() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 p-8 rounded-xl shadow-sm w-full max-w-sm transition-colors duration-200"
-      >
-        <h2 className="text-2xl font-bold mb-6 text-center text-gray-900 dark:text-white">
-          Login
-        </h2>
-
-        <div className="mb-4">
-          <label
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-            htmlFor="email"
+    <AuthShell
+      title="Welcome back"
+      subtitle="Log in to catch up with your friends."
+      footer={
+        <>
+          New here?{" "}
+          <Link
+            to="/register"
+            className="font-semibold text-primary-deep hover:underline"
           >
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <div ref={googleButtonRef} className="flex min-h-11 justify-center" />
+
+      <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-stone">
+        <div className="h-px flex-1 bg-hairline" />
+        or with email
+        <div className="h-px flex-1 bg-hairline" />
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {isError && (
+          <p role="alert" className="alert-error">
+            <AlertCircle size={18} className="mt-px shrink-0" />
+            {isError}
+          </p>
+        )}
+
+        <div>
+          <label className="label" htmlFor="email">
             Email
           </label>
           <input
             type="email"
             id="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+            className="input"
             placeholder="name@example.com"
+            aria-invalid={!!fieldErrors.email}
+            aria-describedby={fieldErrors.email ? "email-error" : undefined}
           />
+          {fieldErrors.email && (
+            <p id="email-error" className="mt-1.5 text-sm text-critical">
+              {fieldErrors.email}
+            </p>
+          )}
         </div>
 
-        <div className="mb-6">
-          <label
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-            htmlFor="password"
-          >
+        <div>
+          <label className="label" htmlFor="password">
             Password
           </label>
-          <input
-            type="password"
+          <PasswordInput
             id="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-            placeholder="••••••••"
+            placeholder="Your password"
+            aria-invalid={!!fieldErrors.password}
+            aria-describedby={
+              fieldErrors.password ? "password-error" : undefined
+            }
           />
+          {fieldErrors.password && (
+            <p id="password-error" className="mt-1.5 text-sm text-critical">
+              {fieldErrors.password}
+            </p>
+          )}
         </div>
 
         <button
           type="submit"
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 transition-colors"
+          className="btn-primary h-11 w-full"
           disabled={pending}
         >
-          {pending ? "Logging in..." : "Login"}
+          {pending ? (
+            <>
+              <Loader2 size={18} className="animate-spin" /> Logging in…
+            </>
+          ) : (
+            <>
+              Log in <ArrowRight size={18} />
+            </>
+          )}
         </button>
-
-        <div className="flex items-center gap-3 my-5">
-          <div className="flex-1 h-px bg-gray-200 dark:bg-slate-700" />
-          <span className="text-xs text-gray-400 dark:text-gray-500">OR</span>
-          <div className="flex-1 h-px bg-gray-200 dark:bg-slate-700" />
-        </div>
-
-        <div ref={googleButtonRef} className="flex justify-center" />
-
-        {isError && (
-          <p className="text-sm text-red-500 dark:text-red-400 mt-4 text-center bg-red-50 dark:bg-red-950/30 py-2 rounded-lg">
-            {isError}
-          </p>
-        )}
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-4">
-          Don't have an account?{" "}
-          <Link
-            to="/register"
-            className="text-blue-600 dark:text-blue-400 hover:underline"
-          >
-            Register here
-          </Link>
-        </p>
       </form>
-    </div>
+    </AuthShell>
   );
 }

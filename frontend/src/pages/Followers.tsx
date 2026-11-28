@@ -29,28 +29,30 @@ export default function Followers() {
   });
 
   if (isLoading)
-    return <p className="text-center mt-8 text-gray-500">Loading...</p>;
+    return <p className="text-center mt-8 text-steel">Loading...</p>;
   if (isError)
-    return <p className="text-center mt-8 text-red-500">Failed to load.</p>;
+    return <p className="text-center mt-8 text-critical">Failed to load.</p>;
 
   return (
-    <div className="max-w-2xl mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4">Followers</h1>
+    <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
+      <h1 className="page-title mb-6">Followers</h1>
       {followers.length === 0 ? (
-        <p className="text-gray-500">You have no followers yet.</p>
+        <p className="card px-6 py-10 text-center text-steel">
+          You have no followers yet.
+        </p>
       ) : (
         <ul className="space-y-3">
           {followers.map((follower) => (
             <li
               key={follower.followerId}
-              className="bg-white p-4 rounded-lg shadow flex items-center gap-4"
+              className="card flex items-center gap-4 p-4"
             >
               <img
                 src={follower.profilePic || "/default-avatar.png"}
                 alt={follower.username}
-                className="w-12 h-12 rounded-full object-cover"
+                className="avatar h-12 w-12"
               />
-              <span className="font-medium flex-1">
+              <span className="flex-1 truncate font-bold text-ink-deep hover:underline">
                 {" "}
                 <Link to={`/user/${follower.followerId}`}>
                   {follower.username}
@@ -59,7 +61,7 @@ export default function Followers() {
               <button
                 onClick={() => unfollowMutation.mutate(follower.followerId)}
                 disabled={unfollowMutation.isPending}
-                className="px-3 py-1.5 text-sm font-medium bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50"
+                className="btn-danger btn-compact"
               >
                 {unfollowMutation.isPending ? "Removing..." : "Remove"}
               </button>

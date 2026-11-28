@@ -1,79 +1,219 @@
 @import "tailwindcss";
 
-/* Meta design tokens (from DESIGN.md) */
+/* `dark:` utilities follow the theme picked in the header (data-theme on <html>). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Design tokens. Utilities like `bg-surface` or `text-steel` read these CSS
+ * variables, so redefining them under [data-theme="dark"] re-themes the whole
+ * app without touching components.
+ */
 @theme {
-  --color-primary: #0064e0;
-  --color-primary-deep: #0457cb;
-  --color-fb-blue: #1876f2;
-  --color-surface-soft: #f1f4f7;
-  --color-ink-deep: #0a1317;
-  --color-ink: #1c1e21;
-  --color-charcoal: #444950;
-  --color-steel: #5d6c7b;
-  --color-stone: #8595a4;
-  --color-hairline: #ced0d4;
-  --color-hairline-soft: #dee3e9;
-  --color-disabled: #bcc0c4;
-  --color-critical: #e41e3f;
-  --color-critical-strong: #f0284a;
+  /* Brand */
+  --color-primary: #6e56f8;
+  --color-primary-deep: #5a41ee;
+  --color-primary-soft: #efecff;
+  --color-accent: #ff5a7a; /* likes, highlights */
+  --color-accent-soft: #ffe8ed;
+
+  /* Surfaces */
+  --color-canvas: #f6f6f9; /* page background */
+  --color-surface: #ffffff; /* cards, header */
+  --color-surface-soft: #f0f0f5; /* inputs, hovers, comment bubbles */
+  --color-surface-strong: #e6e6ee;
+
+  /* Text, darkest → lightest */
+  --color-ink-deep: #121218;
+  --color-ink: #1d1d26;
+  --color-charcoal: #42424f;
+  --color-steel: #6b6b7b;
+  --color-stone: #9696a6;
+
+  /* Lines */
+  --color-hairline: #d9d9e3;
+  --color-hairline-soft: #e8e8ef;
+
+  /* States */
+  --color-disabled: #c4c4d0;
+  --color-critical: #e5484d;
+  --color-critical-soft: #fde8e8;
+  --color-success: #2f9e6b;
+
   --font-sans:
-    "Optimistic VF", Montserrat, Helvetica, Arial, "Noto Sans", sans-serif;
-  --shadow-panel: 0 1px 4px 0 rgba(20, 22, 26, 0.3);
+    "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+
+  --shadow-panel:
+    0 1px 2px rgb(18 18 24 / 0.04), 0 8px 24px -8px rgb(18 18 24 / 0.12);
+  --shadow-float:
+    0 2px 4px rgb(18 18 24 / 0.04), 0 24px 48px -12px rgb(18 18 24 / 0.22);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #8b7bff;
+  --color-primary-deep: #a597ff;
+  --color-primary-soft: #241f45;
+  --color-accent: #ff6b88;
+  --color-accent-soft: #3a1822;
+
+  --color-canvas: #0c0c10;
+  --color-surface: #15151c;
+  --color-surface-soft: #1e1e27;
+  --color-surface-strong: #282833;
+
+  --color-ink-deep: #f4f4f8;
+  --color-ink: #e6e6ee;
+  --color-charcoal: #c2c2cf;
+  --color-steel: #9a9aab;
+  --color-stone: #6f6f80;
+
+  --color-hairline: #31313d;
+  --color-hairline-soft: #24242e;
+
+  --color-disabled: #3b3b48;
+  --color-critical: #ff6369;
+  --color-critical-soft: #3b1618;
+  --color-success: #4cc38a;
+
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  --shadow-float: 0 24px 48px -12px rgb(0 0 0 / 0.7);
 }
 
 @layer base {
+  html {
+    background: var(--color-canvas);
+  }
   body {
-    background: #fff;
+    background: var(--color-canvas);
     color: var(--color-ink-deep);
     font-family: var(--font-sans);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.011em;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
   h1,
   h2,
   h3 {
-    font-feature-settings: "ss01", "ss02";
-    font-weight: 500;
-    color: var(blue, var(--color-ink-deep));
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--color-ink-deep);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  /* Buttons: always pills. Black = primary, outlined = secondary */
+  /* Buttons: pills. Solid = primary, tinted = secondary, outline = ghost */
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-full bg-primary px-7 py-3 text-sm font-bold text-white transition-colors active:bg-primary-deep disabled:cursor-not-allowed disabled:bg-disabled;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary/25 transition hover:bg-primary-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-disabled disabled:shadow-none dark:text-[#0c0c10];
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-full border-2 border-primary bg-transparent px-6 py-2.5 text-sm font-bold text-primary-deep transition-colors active:bg-primary/10 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary-soft px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary/15 active:scale-[0.98] disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center rounded-full border-2 border-ink-deep/10 bg-transparent px-5 py-2 text-sm font-bold text-ink-deep transition-colors active:bg-surface-soft;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-hairline bg-surface px-5 py-2.5 text-sm font-semibold text-ink-deep transition hover:bg-surface-soft active:scale-[0.98];
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-critical-soft px-5 py-2.5 text-sm font-semibold text-critical transition hover:bg-critical/15 active:scale-[0.98];
   }
   .btn-compact {
     @apply px-4 py-1.5;
   }
+  .icon-btn {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full text-steel transition hover:bg-surface-soft hover:text-ink-deep;
+  }
 
-  /* Pill tab (inactive / active) */
+  /* Pill tabs (inactive / active) */
   .pill-tab {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-hairline bg-white px-4 py-2 text-sm font-bold text-ink transition-colors;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft;
   }
   .pill-tab-active {
-    @apply border-primary bg-primary text-white;
+    @apply border-primary bg-primary text-white dark:text-[#0c0c10];
   }
   .pill-tab-soft {
-    @apply border-transparent bg-primary/10 text-primary-deep;
+    @apply border-transparent bg-primary-soft text-primary-deep;
   }
 
-  /* Inputs: 44px, 8px radius, fb-blue focus */
+  /* Inputs */
   .input {
-    @apply h-11 w-full rounded-lg border border-hairline bg-white px-3 text-base text-ink outline-none placeholder:text-steel focus:border-fb-blue focus:ring-1 focus:ring-fb-blue;
+    @apply h-11 w-full rounded-xl border border-hairline bg-surface px-3.5 text-base text-ink-deep outline-none transition placeholder:text-stone focus:border-primary focus:ring-4 focus:ring-primary/15;
   }
   .search-pill {
-    @apply h-10 w-full rounded-full bg-surface-soft px-5 text-sm text-ink outline-none placeholder:text-steel focus:ring-2 focus:ring-fb-blue;
+    @apply h-10 w-full rounded-full border border-transparent bg-surface-soft px-5 text-sm text-ink-deep outline-none transition placeholder:text-stone focus:border-primary/40 focus:bg-surface focus:ring-4 focus:ring-primary/15;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-charcoal;
   }
 
-  /* Cards: flat, hairline border, no heavy shadow */
+  /* Cards */
   .card {
-    @apply rounded-2xl border border-hairline-soft bg-white;
+    @apply rounded-3xl border border-hairline-soft bg-surface shadow-[0_1px_2px_rgb(18_18_24/0.03)];
+  }
+
+  /* Page heading used across list pages */
+  .page-title {
+    @apply text-3xl font-bold tracking-tight text-ink-deep md:text-4xl;
+  }
+
+  .avatar {
+    @apply shrink-0 rounded-full bg-surface-soft object-cover ring-2 ring-surface;
+  }
+
+  /* Error / info banners */
+  .alert-error {
+    @apply flex items-start gap-2 rounded-xl bg-critical-soft px-3.5 py-2.5 text-sm font-medium text-critical;
+  }
+}
+
+/* Soft drifting gradient blobs behind the auth panel */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(4%, -6%) scale(1.08);
+  }
+}
+@keyframes float-card {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.animate-drift {
+  animation: drift 14s ease-in-out infinite;
+}
+.animate-float {
+  animation: float-card 7s ease-in-out infinite;
+}
+
+/* Space for the mobile bottom tab bar */
+.app-content {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .app-content {
+    padding-bottom: 0;
   }
 }

@@ -22,11 +22,7 @@ let refreshPromise: Promise<string> | null = null;
 export async function refreshAccessToken(): Promise<string> {
   if (!refreshPromise) {
     refreshPromise = axios
-      .post(
-        API_ORIGIN + "/api/auth/refresh",
-        {},
-        { withCredentials: true },
-      )
+      .post(API_ORIGIN + "/api/auth/refresh", {}, { withCredentials: true })
       .then((res) => {
         const newToken = res.data.accessToken;
         setAccessToken(newToken);

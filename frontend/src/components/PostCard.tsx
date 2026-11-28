@@ -3,6 +3,15 @@ import api from "../Api";
 import type { Post, Comment } from "../types/Home";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { mapCachedPosts, type PostPages } from "../hooks/usePostList";
+import {
+  Heart,
+  MessageCircle,
+  MoreHorizontal,
+  Pencil,
+  SendHorizontal,
+  Trash2,
+} from "lucide-react";
+import { fullDate, timeAgo } from "../utils/timeAgo";
 import { Link } from "react-router-dom";
 
 function optimizeCloudinaryUrl(url: string, width = 700, height = 394): string {
@@ -136,7 +145,7 @@ export default function PostCard({ post, currentUserId }: PostCardProps) {
   };
 
   return (
-    <article className="card mb-4 p-6">
+    <article className="card mb-4 p-4 sm:p-5">
       <div className="mb-3 flex items-center gap-3">
         <img
           src={
@@ -147,44 +156,53 @@ export default function PostCard({ post, currentUserId }: PostCardProps) {
           width={40}
           height={40}
           alt={`${post.username}'s avatar`}
-          className="h-10 w-10 rounded-full object-cover"
+          className="avatar h-10 w-10"
         />
-        <Link to={profileHref} className="text-base font-bold text-ink-deep">
-          {post.username}
-        </Link>
-
-        <span className="ml-auto text-xs text-steel">
-          {new Date(post.createdAt).toLocaleDateString()}
-        </span>
+        <div className="min-w-0 flex-1 leading-tight">
+          <Link
+            to={profileHref}
+            className="block truncate text-[15px] font-bold text-ink-deep hover:underline"
+          >
+            {post.username}
+          </Link>
+          <time
+            dateTime={post.createdAt}
+            title={fullDate(post.createdAt)}
+            className="text-xs text-stone"
+          >
+            {timeAgo(post.createdAt)}
+          </time>
+        </div>
         {isOwner && (
           <div className="relative">
             <button
               onClick={() => setOpenMenu(!openMenu)}
               aria-label="Post options"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-steel active:bg-surface-soft"
+              aria-expanded={openMenu}
+              className="icon-btn"
             >
-              •••
+              <MoreHorizontal size={20} />
             </button>
             {openMenu && (
-              <div className="absolute right-0 z-10 mt-1 w-36 overflow-hidden rounded-xl border border-hairline-soft bg-white shadow-panel">
+              <div className="absolute right-0 z-10 mt-1 w-40 overflow-hidden rounded-2xl border border-hairline-soft bg-surface p-1.5 shadow-float">
                 <button
                   onClick={() => {
                     setEditingPostId(post.id);
                     setEditContent(post.content);
                     setOpenMenu(false);
                   }}
-                  className="w-full px-4 py-2.5 text-left text-sm font-bold text-ink active:bg-surface-soft"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-ink transition hover:bg-surface-soft"
                 >
-                  Edit
+                  <Pencil size={16} /> Edit
                 </button>
                 <button
                   onClick={() => {
                     deletePostMutation.mutate();
                     setOpenMenu(false);
                   }}
-                  className="w-full px-4 py-2.5 text-left text-sm font-bold text-critical active:bg-surface-soft"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-critical transition hover:bg-critical-soft"
                 >
-                  Delete
+                  <Trash2 size={16} /> Delete
                 </button>
               </div>
             )}
@@ -218,16 +236,24 @@ export default function PostCard({ post, currentUserId }: PostCardProps) {
         </div>
       ) : (
         <>
-          <p className="mb-3 text-base text-ink">{post.content}</p>
+          {post.content && (
+            <p className="mb-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink">
+              {post.content}
+            </p>
+          )}
           {post.imageUrl && (
             <div
-              className="relative mb-3 w-full overflow-hidden rounded-3xl bg-surface-soft"
+              className="relative mb-3 w-full overflow-hidden rounded-2xl bg-surface-soft"
               style={{ aspectRatio: "16/9" }}
             >
               <img
                 src={optimizeCloudinaryUrl(post.imageUrl, 700, 394)}
                 fetchPriority="high"
                 alt={`Post by ${post.username}`}
+                onError={(e) => {
+                  // Hide broken images instead of showing an empty box.
+                  e.currentTarget.parentElement?.classList.add("hidden");
+                }}
                 className="h-full w-full object-cover"
               />
             </div>
@@ -235,51 +261,86 @@ export default function PostCard({ post, currentUserId }: PostCardProps) {
         </>
       )}
 
-      <button
-        onClick={() => toggleLikeMutation.mutate()}
-        className={`pill-tab ${post.isLikedByCurrentUser ? "pill-tab-active" : ""}`}
-      >
-        ♥ {post.likesCount}
-      </button>
+      <div className="-ml-2 flex items-center gap-1">
+        <button
+          onClick={() => toggleLikeMutation.mutate()}
+          aria-pressed={post.isLikedByCurrentUser}
+          aria-label={post.isLikedByCurrentUser ? "Unlike" : "Like"}
+          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+            post.isLikedByCurrentUser
+              ? "bg-accent-soft text-accent"
+              : "text-steel hover:bg-accent-soft hover:text-accent"
+          }`}
+        >
+          <Heart
+            size={18}
+            className={`transition-transform active:scale-125 ${
+              post.isLikedByCurrentUser ? "fill-current" : ""
+            }`}
+          />
+          {post.likesCount}
+        </button>
+        <span className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-steel">
+          <MessageCircle size={18} />
+          {comments.length}
+        </span>
+      </div>
 
-      <div className="mt-4">
+      <div className="relative mt-3">
         <input
           value={commentText}
-          placeholder="Add a comment..."
-          className="search-pill"
+          placeholder="Write a comment…"
+          aria-label="Write a comment"
+          maxLength={200}
+          className="search-pill pr-12"
           onChange={(e) => setCommentText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") handleAddComment();
           }}
         />
+        {commentText.trim() && (
+          <button
+            onClick={handleAddComment}
+            aria-label="Post comment"
+            className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-primary transition hover:bg-primary-soft"
+          >
+            <SendHorizontal size={17} />
+          </button>
+        )}
       </div>
 
       {comments.length > 0 && (
-        <div className="mt-4 space-y-2 border-t border-hairline-soft pt-4">
+        <div className="mt-3 space-y-2">
           {visibleComments.map((comment) => (
-            <div
-              key={comment.id}
-              className="flex items-start gap-2 rounded-xl bg-surface-soft p-3"
-            >
+            <div key={comment.id} className="flex items-start gap-2.5">
               <img
                 src={comment.profilePic || "/default-avatar.png"}
-                className="mt-0.5 h-6 w-6 rounded-full object-cover"
+                alt=""
+                className="avatar mt-0.5 h-8 w-8"
               />
-              <div className="flex flex-col">
-                <span className="text-xs font-bold text-ink-deep">
-                  {comment.username}
-                </span>
-                <p className="text-sm text-charcoal">{comment.content}</p>
+              <div className="min-w-0 rounded-2xl rounded-tl-md bg-surface-soft px-3.5 py-2">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-[13px] font-bold text-ink-deep">
+                    {comment.username}
+                  </span>
+                  <time
+                    dateTime={comment.createdAt}
+                    title={fullDate(comment.createdAt)}
+                    className="text-[11px] text-stone"
+                  >
+                    {timeAgo(comment.createdAt)}
+                  </time>
+                </div>
+                <p className="break-words text-sm text-charcoal">
+                  {comment.content}
+                </p>
               </div>
-              <span className="ml-auto text-xs text-steel">
-                {new Date(comment.createdAt).toLocaleDateString()}
-              </span>
             </div>
           ))}
           {comments.length > 2 && (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="mt-1 text-sm font-bold text-primary-deep underline-offset-2 hover:underline"
+              className="ml-10 text-sm font-semibold text-primary-deep underline-offset-2 hover:underline"
             >
               {isExpanded
                 ? "Show less"

@@ -10,6 +10,8 @@ import {
   MessageContentSchema,
 } from "../schemas/messages";
 import { useLocation } from "react-router-dom";
+import { ArrowLeft, MessageCircle, Send } from "lucide-react";
+import { timeAgo } from "../utils/timeAgo";
 
 interface Conversation {
   id: number;
@@ -136,7 +138,7 @@ export default function Messages() {
     return () => {
       connection.stop();
     };
-  }, [user?.userId]);
+  }, [user?.userId, queryClient]);
 
   const sendMessageMutation = useMutation({
     mutationFn: (content: string) =>
@@ -165,19 +167,21 @@ export default function Messages() {
   const showChat = !!selectedConversationId;
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-64px)] max-w-5xl">
+    <div className="mx-auto flex h-[calc(100dvh-4rem-4.5rem)] max-w-6xl overflow-hidden md:my-6 md:h-[calc(100dvh-4rem-3rem)] md:rounded-3xl md:border md:border-hairline-soft md:shadow-panel">
       {/* Conversation list */}
       <div
-        className={`${showChat ? "hidden md:flex" : "flex"} w-full flex-col border-r border-hairline-soft bg-white md:w-80`}
+        className={`${showChat ? "hidden md:flex" : "flex"} w-full flex-col border-r border-hairline-soft bg-surface md:w-80`}
       >
         <div className="border-b border-hairline-soft p-5">
-          <h1 className="text-2xl">Messages</h1>
+          <h1 className="text-2xl font-extrabold">Messages</h1>
         </div>
 
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
           {following.length > 0 && (
             <div>
-              <p className="mb-3 text-sm font-bold text-steel">New chat</p>
+              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-stone">
+                Start a chat
+              </p>
               <div className="flex gap-4 overflow-x-auto pb-1">
                 {following.map((u) => (
                   <button
@@ -187,7 +191,7 @@ export default function Messages() {
                   >
                     <img
                       src={u.profilePic || "/default-avatar.png"}
-                      className="h-14 w-14 rounded-full border-2 border-hairline-soft object-cover"
+                      className="h-14 w-14 rounded-full object-cover ring-2 ring-primary/30 ring-offset-2 ring-offset-surface transition hover:ring-primary"
                     />
                     <span className="max-w-14 truncate text-center text-xs text-charcoal">
                       {u.username}
@@ -199,10 +203,14 @@ export default function Messages() {
           )}
 
           <div>
-            <p className="mb-3 text-sm font-bold text-steel">Recent</p>
+            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-stone">
+              Recent
+            </p>
             {conversations.length === 0 ? (
               <p className="text-sm text-steel">
-                No conversations yet. Pick someone above to start one.
+                {following.length > 0
+                  ? "No conversations yet. Pick someone above to start one."
+                  : "No conversations yet. Follow people to start chatting."}
               </p>
             ) : (
               <div className="flex flex-col gap-1">
@@ -213,7 +221,7 @@ export default function Messages() {
                     className={`flex items-center gap-3 rounded-2xl p-3 text-left transition-colors ${
                       selectedConversationId === conv.id
                         ? "bg-surface-soft"
-                        : "active:bg-surface-soft"
+                        : "hover:bg-surface-soft"
                     }`}
                   >
                     <img
@@ -221,9 +229,16 @@ export default function Messages() {
                       className="h-12 w-12 shrink-0 rounded-full object-cover"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-ink-deep">
-                        {conv.otherUser.username}
-                      </p>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="truncate text-sm font-bold text-ink-deep">
+                          {conv.otherUser.username}
+                        </p>
+                        {conv.lastMessage && (
+                          <span className="shrink-0 text-[11px] text-stone">
+                            {timeAgo(conv.lastMessage.createdAt)}
+                          </span>
+                        )}
+                      </div>
                       <p className="truncate text-xs text-steel">
                         {conv.lastMessage
                           ? conv.lastMessage.content
@@ -231,7 +246,7 @@ export default function Messages() {
                       </p>
                     </div>
                     {conv.unreadCount > 0 && (
-                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-ink-deep px-1.5 text-[11px] font-bold text-white">
+                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white dark:text-[#0c0c10]">
                         {conv.unreadCount}
                       </span>
                     )}
@@ -245,17 +260,17 @@ export default function Messages() {
 
       {/* Chat pane */}
       <div
-        className={`${showChat ? "flex" : "hidden md:flex"} flex-1 flex-col bg-white`}
+        className={`${showChat ? "flex" : "hidden md:flex"} flex-1 flex-col bg-canvas md:bg-surface`}
       >
         {selectedConversation ? (
           <>
-            <div className="flex items-center gap-3 border-b border-hairline-soft p-4">
+            <div className="flex items-center gap-3 border-b border-hairline-soft bg-surface p-4">
               <button
                 onClick={() => setSelectedConversationId(null)}
                 aria-label="Back to conversations"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline text-ink md:hidden"
+                className="icon-btn md:hidden"
               >
-                ←
+                <ArrowLeft size={20} />
               </button>
               <img
                 src={
@@ -278,10 +293,11 @@ export default function Messages() {
                     className={`flex ${isMe ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[75%] rounded-3xl px-4 py-2.5 text-sm ${
+                      title={new Date(msg.createdAt).toLocaleString()}
+                      className={`max-w-[75%] rounded-3xl px-4 py-2.5 text-sm shadow-sm ${
                         isMe
-                          ? "rounded-br-lg bg-primary text-white"
-                          : "rounded-bl-lg bg-surface-soft text-ink-deep"
+                          ? "rounded-br-md bg-gradient-to-br from-primary to-primary-deep text-white dark:text-[#0c0c10]"
+                          : "rounded-bl-md bg-surface-soft text-ink-deep"
                       }`}
                     >
                       {msg.content}
@@ -292,7 +308,7 @@ export default function Messages() {
               <div ref={messagesEndRef} />
             </div>
 
-            <div className="flex gap-2 border-t border-hairline-soft p-4">
+            <div className="flex items-center gap-2 border-t border-hairline-soft bg-surface p-3">
               <input
                 type="text"
                 value={messageText}
@@ -302,22 +318,28 @@ export default function Messages() {
                     handleSend();
                   }
                 }}
-                placeholder="Type a message..."
-                className="input rounded-full px-5"
+                placeholder="Write a message…"
+                aria-label="Message"
+                className="search-pill h-11"
               />
               <button
                 onClick={handleSend}
-                disabled={sendMessageMutation.isPending}
-                className="btn-primary shrink-0"
+                disabled={sendMessageMutation.isPending || !messageText.trim()}
+                className="btn-primary h-11 w-11 shrink-0 p-0"
+                aria-label="Send message"
               >
-                Send
+                <Send size={18} />
               </button>
             </div>
           </>
         ) : (
-          <div className="flex flex-1 items-center justify-center">
-            <p className="text-sm text-steel">
-              Select a conversation to start chatting
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary-soft text-primary-deep">
+              <MessageCircle size={30} />
+            </span>
+            <h2 className="text-xl font-bold">Your messages</h2>
+            <p className="max-w-xs text-sm text-steel">
+              Pick a conversation, or start a new chat with someone you follow.
             </p>
           </div>
         )}
