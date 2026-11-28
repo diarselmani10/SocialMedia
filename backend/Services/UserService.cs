@@ -66,6 +66,7 @@ namespace backend.Services
                     FollowersCount = u.Followers.Count(f => f.Status == FollowStatus.Accepted),
                     FollowingCount = u.Following.Count(f => f.Status == FollowStatus.Accepted),
                     PostsCount = u.Posts.Count,
+                    FollowsYou = u.Following.Any(f => f.FollowingId == currentUserId && f.Status == FollowStatus.Accepted),
                     IsFollowing = u.Followers
                         .Where(f => f.FollowerId == currentUserId)
                         .Select(f => f.Status)
@@ -73,6 +74,20 @@ namespace backend.Services
                 })
                 .FirstOrDefaultAsync();
         }
+        // Used to resolve @mentions. Usernames are unique case-insensitively (see AuthService).
+        public async Task<UserProfileDto?> GetUserByUsernameAsync(string username, int currentUserId)
+        {
+            if (string.IsNullOrWhiteSpace(username)) return null;
+            var lowered = username.Trim().TrimStart('@').ToLower();
+
+            var id = await _context.Users
+                .Where(u => u.Username.ToLower() == lowered)
+                .Select(u => (int?)u.Id)
+                .FirstOrDefaultAsync();
+
+            return id == null ? null : await GetUserByIdAsync(id.Value, currentUserId);
+        }
+
         public async Task<UserSummaryDto?> UpdateProfileAsync(int userId, UpdateProfileDto dto)
         {
             var user = await _context.Users.FindAsync(userId);

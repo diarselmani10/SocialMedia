@@ -31,12 +31,17 @@ namespace backend.Services
                 CreatedAt = DateTime.UtcNow
             };
 
-            if (post.UserId != userId)
+            // Notify the author once per liker and post (liking again after an unlike stays quiet).
+            if (post.UserId != userId &&
+                !await _context.Notifications.AnyAsync(n =>
+                    n.Type == "like" && n.ActorId == userId && n.PostId == postId))
             {
                 var liker = await _context.Users.FindAsync(userId);
                 _context.Notifications.Add(new Notification
                 {
                     UserId = post.UserId,
+                    ActorId = userId,
+                    PostId = postId,
                     Type = "like",
                     Message = $"{liker!.Username} liked your post.",
                     CreatedAt = DateTime.UtcNow

@@ -16,38 +16,41 @@ namespace backend.Tests.Services
             return new AppDbContext(options);
         }
 
-        // ---------- GetUnreadNotificationsAsync ----------
+        // ---------- GetNotificationsAsync ----------
 
         [Fact]
-        public async Task GetUnreadNotificationsAsync_NoNotifications_ReturnsEmptyList()
+        public async Task GetNotificationsAsync_NoNotifications_ReturnsEmptyList()
         {
             using var context = CreateContext();
             var service = new NotificationService(context);
 
-            var result = await service.GetUnreadNotificationsAsync(userId: 1);
+            var result = await service.GetNotificationsAsync(userId: 1);
 
             Assert.NotNull(result);
             Assert.Empty(result);
         }
 
         [Fact]
-        public async Task GetUnreadNotificationsAsync_ReturnsOnlyUnreadForThatUser()
+        public async Task GetNotificationsAsync_ReturnsReadAndUnreadForThatUserOnly()
         {
             using var context = CreateContext();
             context.Notifications.Add(new Notification { Id = 1, UserId = 1, Type = "like", Message = "unread for user 1", IsRead = false, CreatedAt = DateTime.UtcNow });
-            context.Notifications.Add(new Notification { Id = 2, UserId = 1, Type = "comment", Message = "already read", IsRead = true, CreatedAt = DateTime.UtcNow });
+            context.Notifications.Add(new Notification { Id = 2, UserId = 1, Type = "comment", Message = "already read", IsRead = true, CreatedAt = DateTime.UtcNow.AddMinutes(-1) });
             context.Notifications.Add(new Notification { Id = 3, UserId = 2, Type = "like", Message = "unread for user 2", IsRead = false, CreatedAt = DateTime.UtcNow });
             await context.SaveChangesAsync();
 
             var service = new NotificationService(context);
-            var result = await service.GetUnreadNotificationsAsync(userId: 1);
+            var result = await service.GetNotificationsAsync(userId: 1);
 
-            Assert.Single(result);
+            Assert.Equal(2, result.Count);
             Assert.Equal("unread for user 1", result[0].Message);
+            Assert.False(result[0].IsRead);
+            Assert.Equal("already read", result[1].Message);
+            Assert.True(result[1].IsRead);
         }
 
         [Fact]
-        public async Task GetUnreadNotificationsAsync_OrdersByCreatedAtDescending()
+        public async Task GetNotificationsAsync_OrdersByCreatedAtDescending()
         {
             using var context = CreateContext();
             var older = DateTime.UtcNow.AddMinutes(-10);
@@ -57,7 +60,7 @@ namespace backend.Tests.Services
             await context.SaveChangesAsync();
 
             var service = new NotificationService(context);
-            var result = await service.GetUnreadNotificationsAsync(userId: 1);
+            var result = await service.GetNotificationsAsync(userId: 1);
 
             Assert.Equal(2, result.Count);
             Assert.Equal("newer", result[0].Message); // most recent first

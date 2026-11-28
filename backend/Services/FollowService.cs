@@ -48,6 +48,7 @@ namespace backend.Services
             _context.Notifications.Add(new Notification
             {
                 UserId = followerId,
+                ActorId = userId,
                 Type = "follow_accepted",
                 Message = $"{currentUser!.Username} accepted your follow request.",
                 CreatedAt = DateTime.UtcNow

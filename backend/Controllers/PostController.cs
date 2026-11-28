@@ -43,13 +43,50 @@ namespace backend.Controllers
             return Ok(posts);
         }
 
-        [HttpGet("user/{id}")]
-        public async Task<IActionResult> GetPostsByUser(int id, [FromQuery] int? beforeId, [FromQuery] int limit = PostService.DefaultPageSize)
+        [HttpGet("explore")]
+        public async Task<IActionResult> GetExplore([FromQuery] int? beforeId, [FromQuery] int limit = PostService.DefaultPageSize)
         {
             int? userId = User.GetCurrentUserId();
             if (userId == null) return Unauthorized("Invalid user ID in token");
 
-            var posts = await _postService.GetPostsByUserAsync(id, userId.Value, beforeId, limit);
+            return Ok(await _postService.GetExploreAsync(userId.Value, beforeId, limit));
+        }
+
+        [HttpGet("trending")]
+        public async Task<IActionResult> GetTrendingTags([FromQuery] int limit = 8)
+        {
+            return Ok(await _postService.GetTrendingTagsAsync(limit));
+        }
+
+        [HttpGet("tag/{tag}")]
+        public async Task<IActionResult> GetPostsByTag(string tag, [FromQuery] int? beforeId, [FromQuery] int limit = PostService.DefaultPageSize)
+        {
+            int? userId = User.GetCurrentUserId();
+            if (userId == null) return Unauthorized("Invalid user ID in token");
+
+            if (!Hashtags.IsValid(tag.TrimStart('#')))
+                return BadRequest("Invalid hashtag");
+
+            return Ok(await _postService.GetPostsByTagAsync(tag, userId.Value, beforeId, limit));
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetPost(int id)
+        {
+            int? userId = User.GetCurrentUserId();
+            if (userId == null) return Unauthorized("Invalid user ID in token");
+
+            var post = await _postService.GetPostByIdAsync(id, userId.Value);
+            return post == null ? NotFound("Post not found") : Ok(post);
+        }
+
+        [HttpGet("user/{id}")]
+        public async Task<IActionResult> GetPostsByUser(int id, [FromQuery] int? beforeId, [FromQuery] int limit = PostService.DefaultPageSize, [FromQuery] bool media = false)
+        {
+            int? userId = User.GetCurrentUserId();
+            if (userId == null) return Unauthorized("Invalid user ID in token");
+
+            var posts = await _postService.GetPostsByUserAsync(id, userId.Value, beforeId, limit, media);
             return Ok(posts);
         }
 

@@ -1,4 +1,4 @@
-﻿
+
 using backend.Data;
 using backend.DTOs;
 using backend.Interfaces;
@@ -58,6 +58,8 @@ namespace backend.Services
                 _context.Notifications.Add(new Notification
                 {
                     UserId = post.UserId,
+                    ActorId = userId,
+                    PostId = postId,
                     Type = "comment",
                     Message = $"{user.Username} commented on your post.",
                     CreatedAt = DateTime.UtcNow

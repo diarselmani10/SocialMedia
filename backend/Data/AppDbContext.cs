@@ -44,6 +44,29 @@ namespace backend.Data
                 .HasIndex(l => new { l.UserId, l.PostId })
                 .IsUnique();
 
+            // Notification has two FKs to User: the recipient and the actor.
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.User)
+                .WithMany()
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.Actor)
+                .WithMany()
+                .HasForeignKey(n => n.ActorId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Deleting a post removes the notifications about it.
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.Post)
+                .WithMany()
+                .HasForeignKey(n => n.PostId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.CreatedAt });
+
             // Prevent duplicate follows
             modelBuilder.Entity<Follow>()
                 .HasIndex(f => new { f.FollowerId, f.FollowingId })

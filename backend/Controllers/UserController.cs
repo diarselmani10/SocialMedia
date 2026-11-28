@@ -1,4 +1,4 @@
-﻿using backend.DTOs;
+using backend.DTOs;
 using backend.Helpers;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -46,6 +46,16 @@ namespace backend.Controllers
             if (user == null) return NotFound();
 
             return Ok(user);
+        }
+
+        [HttpGet("by-username/{username}")]
+        public async Task<IActionResult> GetUserByUsername(string username)
+        {
+            int? userId = User.GetCurrentUserId();
+            if (userId == null) return Unauthorized();
+
+            var user = await _userService.GetUserByUsernameAsync(username, userId.Value);
+            return user == null ? NotFound() : Ok(user);
         }
 
         [HttpPatch]

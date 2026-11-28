@@ -1,6 +1,6 @@
-
 using backend.Data;
 using backend.DTOs;
+using backend.Helpers;
 using backend.Interfaces;
 using backend.Models;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +10,9 @@ namespace backend.Services
 {
     public class PostService : IPostService
     {
+        public const int DefaultPageSize = 20;
+        public const int MaxPageSize = 50;
+
         private readonly AppDbContext _context;
 
         public PostService(AppDbContext context)
@@ -44,35 +47,51 @@ namespace backend.Services
                 ProfilePic = user.ProfilePic
             };
         }
-        private static Expression<Func<Post, PostResponseDto>> ToDto(int currentUserId) =>
-    p => new PostResponseDto
-    {
-        Id = p.Id,
-        Content = p.Content,
-        ImageUrl = p.ImageUrl,
-        CreatedAt = p.CreatedAt,
-        UserId = p.UserId,
-        Username = p.User.Username,
-        ProfilePic = p.User.ProfilePic,
-        LikesCount = p.Likes.Count,
-        IsLikedByCurrentUser = p.Likes.Any(l => l.UserId == currentUserId),
-        Comments = p.Comments
-            .OrderByDescending(c => c.CreatedAt)
-            .Select(c => new CommentResponseDto
+
+        // Lists (feeds, profiles, tags): counts only, no comment bodies.
+        private static Expression<Func<Post, PostResponseDto>> ToSummaryDto(int currentUserId) =>
+            p => new PostResponseDto
             {
-                Id = c.Id,
-                Content = c.Content,
-                CreatedAt = c.CreatedAt,
-                UserId = c.UserId,
-                Username = c.User.Username,
-                ProfilePic = c.User.ProfilePic
-            }).ToList()
-    };
+                Id = p.Id,
+                Content = p.Content,
+                ImageUrl = p.ImageUrl,
+                CreatedAt = p.CreatedAt,
+                UserId = p.UserId,
+                Username = p.User.Username,
+                ProfilePic = p.User.ProfilePic,
+                LikesCount = p.Likes.Count,
+                IsLikedByCurrentUser = p.Likes.Any(l => l.UserId == currentUserId),
+                CommentsCount = p.Comments.Count
+            };
 
+        // A single post: also includes its comments, oldest first like a conversation.
+        private static Expression<Func<Post, PostResponseDto>> ToDetailDto(int currentUserId) =>
+            p => new PostResponseDto
+            {
+                Id = p.Id,
+                Content = p.Content,
+                ImageUrl = p.ImageUrl,
+                CreatedAt = p.CreatedAt,
+                UserId = p.UserId,
+                Username = p.User.Username,
+                ProfilePic = p.User.ProfilePic,
+                LikesCount = p.Likes.Count,
+                IsLikedByCurrentUser = p.Likes.Any(l => l.UserId == currentUserId),
+                CommentsCount = p.Comments.Count,
+                Comments = p.Comments
+                    .OrderBy(c => c.CreatedAt)
+                    .Select(c => new CommentResponseDto
+                    {
+                        Id = c.Id,
+                        Content = c.Content,
+                        CreatedAt = c.CreatedAt,
+                        UserId = c.UserId,
+                        Username = c.User.Username,
+                        ProfilePic = c.User.ProfilePic
+                    }).ToList()
+            };
 
-        public const int DefaultPageSize = 20;
-        public const int MaxPageSize = 50;
-
+        /// <summary>Your own posts plus posts from people you follow.</summary>
         public async Task<List<PostResponseDto>> GetFeedAsync(int currentUserId, int? beforeId = null, int limit = DefaultPageSize)
         {
             var query = _context.Posts
@@ -87,13 +106,148 @@ namespace backend.Services
             return await PageAsync(query, currentUserId, beforeId, limit);
         }
 
-        public async Task<List<PostResponseDto>> GetPostsByUserAsync(int profileUserId, int currentUserId, int? beforeId = null, int limit = DefaultPageSize)
+        /// <summary>Everyone's posts, newest first (the "Discover" tab).</summary>
+        public async Task<List<PostResponseDto>> GetExploreAsync(int currentUserId, int? beforeId = null, int limit = DefaultPageSize)
+        {
+            return await PageAsync(_context.Posts.AsNoTracking(), currentUserId, beforeId, limit);
+        }
+
+        public async Task<List<PostResponseDto>> GetPostsByUserAsync(int profileUserId, int currentUserId, int? beforeId = null, int limit = DefaultPageSize, bool mediaOnly = false)
         {
             var query = _context.Posts
                 .AsNoTracking()
                 .Where(p => p.UserId == profileUserId);
 
+            if (mediaOnly)
+                query = query.Where(p => p.ImageUrl != null && p.ImageUrl != "");
+
             return await PageAsync(query, currentUserId, beforeId, limit);
+        }
+
+        public async Task<PostResponseDto?> GetPostByIdAsync(int postId, int currentUserId)
+        {
+            return await _context.Posts
+                .AsNoTracking()
+                .Where(p => p.Id == postId)
+                .Select(ToDetailDto(currentUserId))
+                .FirstOrDefaultAsync();
+        }
+
+        /// <summary>
+        /// Posts containing #tag (case-insensitive, whole tag only — #cat doesn't match #cats).
+        /// The database narrows candidates with a substring match; the exact hashtag rule is
+        /// applied in memory, scanning in batches until the page is full.
+        /// </summary>
+        public async Task<List<PostResponseDto>> GetPostsByTagAsync(string tag, int currentUserId, int? beforeId = null, int limit = DefaultPageSize)
+        {
+            limit = Math.Clamp(limit, 1, MaxPageSize);
+            var normalized = tag.Trim().TrimStart('#');
+            if (!Hashtags.IsValid(normalized)) return new List<PostResponseDto>();
+
+            var needle = "#" + normalized.ToLowerInvariant();
+            var candidates = _context.Posts
+                .AsNoTracking()
+                .Where(p => p.Content.ToLower().Contains(needle));
+
+            (int Id, DateTime CreatedAt)? cursor = null;
+            if (beforeId.HasValue)
+            {
+                cursor = await GetCursorAsync(beforeId.Value);
+                if (cursor == null) return new List<PostResponseDto>();
+            }
+
+            const int batchSize = 100;
+            var matchedIds = new List<int>();
+            while (matchedIds.Count < limit)
+            {
+                var batch = await After(candidates, cursor)
+                    .OrderByDescending(p => p.CreatedAt)
+                    .ThenByDescending(p => p.Id)
+                    .Take(batchSize)
+                    .Select(p => new { p.Id, p.CreatedAt, p.Content })
+                    .ToListAsync();
+
+                foreach (var p in batch)
+                {
+                    if (!Hashtags.ContainsTag(p.Content, normalized)) continue;
+                    matchedIds.Add(p.Id);
+                    if (matchedIds.Count == limit) break;
+                }
+
+                if (batch.Count < batchSize) break;
+                cursor = (batch[^1].Id, batch[^1].CreatedAt);
+            }
+
+            if (matchedIds.Count == 0) return new List<PostResponseDto>();
+
+            var posts = await _context.Posts
+                .AsNoTracking()
+                .Where(p => matchedIds.Contains(p.Id))
+                .Select(ToSummaryDto(currentUserId))
+                .ToListAsync();
+
+            return posts
+                .OrderByDescending(p => p.CreatedAt)
+                .ThenByDescending(p => p.Id)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Most-used hashtags in recent posts, ranked by how many different people used them.
+        /// Looks at the last 7 days; if nobody used a hashtag lately, falls back to the latest posts.
+        /// </summary>
+        public async Task<List<TrendingTagDto>> GetTrendingTagsAsync(int limit = 8)
+        {
+            limit = Math.Clamp(limit, 1, 20);
+            var since = DateTime.UtcNow.AddDays(-7);
+
+            var recent = await _context.Posts
+                .AsNoTracking()
+                .Where(p => p.Content.Contains("#"))
+                .OrderByDescending(p => p.CreatedAt)
+                .Take(500)
+                .Select(p => new { p.UserId, p.Content, p.CreatedAt })
+                .ToListAsync();
+
+            var window = recent.Where(p => p.CreatedAt >= since).ToList();
+            if (window.Count == 0) window = recent;
+
+            return window
+                .SelectMany(p => Hashtags.Extract(p.Content).Select(tag => new { Tag = tag, p.UserId, p.CreatedAt }))
+                .GroupBy(x => x.Tag.ToLowerInvariant())
+                .Select(g => new
+                {
+                    // Show the spelling people used most, e.g. "DogsOfSocial" rather than "dogsofsocial".
+                    Tag = g.GroupBy(x => x.Tag).OrderByDescending(v => v.Count()).ThenBy(v => v.Key, StringComparer.Ordinal).First().Key,
+                    PostCount = g.Count(),
+                    PeopleCount = g.Select(x => x.UserId).Distinct().Count(),
+                    LastUsed = g.Max(x => x.CreatedAt)
+                })
+                .OrderByDescending(t => t.PeopleCount)
+                .ThenByDescending(t => t.PostCount)
+                .ThenByDescending(t => t.LastUsed) // ties: the most recently used tag first
+                .Take(limit)
+                .Select(t => new TrendingTagDto { Tag = t.Tag, PostCount = t.PostCount, PeopleCount = t.PeopleCount })
+                .ToList();
+        }
+
+        private async Task<(int Id, DateTime CreatedAt)?> GetCursorAsync(int postId)
+        {
+            var cursor = await _context.Posts
+                .AsNoTracking()
+                .Where(p => p.Id == postId)
+                .Select(p => new { p.Id, p.CreatedAt })
+                .FirstOrDefaultAsync();
+            return cursor == null ? null : (cursor.Id, cursor.CreatedAt);
+        }
+
+        // Posts that come after the cursor in (CreatedAt desc, Id desc) order.
+        private static IQueryable<Post> After(IQueryable<Post> query, (int Id, DateTime CreatedAt)? cursor)
+        {
+            if (cursor == null) return query;
+            var id = cursor.Value.Id;
+            var createdAt = cursor.Value.CreatedAt;
+            return query.Where(p => p.CreatedAt < createdAt || (p.CreatedAt == createdAt && p.Id < id));
         }
 
         // Keyset (cursor) pagination: newest first, ordered by (CreatedAt, Id).
@@ -106,24 +260,16 @@ namespace backend.Services
 
             if (beforeId.HasValue)
             {
-                var cursor = await _context.Posts
-                    .AsNoTracking()
-                    .Where(p => p.Id == beforeId.Value)
-                    .Select(p => new { p.Id, p.CreatedAt })
-                    .FirstOrDefaultAsync();
-
+                var cursor = await GetCursorAsync(beforeId.Value);
                 if (cursor == null) return new List<PostResponseDto>();
-
-                query = query.Where(p =>
-                    p.CreatedAt < cursor.CreatedAt ||
-                    (p.CreatedAt == cursor.CreatedAt && p.Id < cursor.Id));
+                query = After(query, cursor);
             }
 
             return await query
                 .OrderByDescending(p => p.CreatedAt)
                 .ThenByDescending(p => p.Id)
                 .Take(limit)
-                .Select(ToDto(currentUserId))
+                .Select(ToSummaryDto(currentUserId))
                 .ToListAsync();
         }
 
@@ -161,7 +307,8 @@ namespace backend.Services
                 Username = user!.Username,
                 ProfilePic = user.ProfilePic,
                 LikesCount = await _context.Likes.CountAsync(l => l.PostId == post.Id),
-                IsLikedByCurrentUser = await _context.Likes.AnyAsync(l => l.PostId == post.Id && l.UserId == userId)
+                IsLikedByCurrentUser = await _context.Likes.AnyAsync(l => l.PostId == post.Id && l.UserId == userId),
+                CommentsCount = await _context.Comments.CountAsync(c => c.PostId == post.Id)
             });
         }
     }

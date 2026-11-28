@@ -19,5 +19,6 @@ namespace backend.DTOs
         public int FollowingCount { get; set; }
         public int PostsCount { get; set; }
         public string? IsFollowing { get; set; }
+        public bool FollowsYou { get; set; }
     }
 }

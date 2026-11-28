@@ -1,4 +1,4 @@
-﻿using backend.Helpers;
+using backend.Helpers;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +23,7 @@ namespace backend.Controllers
             int? userId = User.GetCurrentUserId();
             if (userId == null) return Unauthorized();
 
-            var notifications = await _notificationService.GetUnreadNotificationsAsync(userId.Value);
+            var notifications = await _notificationService.GetNotificationsAsync(userId.Value);
             return Ok(notifications);
         }
 

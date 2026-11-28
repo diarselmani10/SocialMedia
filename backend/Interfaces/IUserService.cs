@@ -8,6 +8,7 @@ namespace backend.Interfaces
         Task<List<UserSummaryDto>> GetAllUsersAsync(int currentUserId);
         Task<List<UserSummaryDto>> SearchUsersAsync(string query, int currentUserId);
         Task<UserProfileDto?> GetUserByIdAsync(int id, int currentUserId);
+        Task<UserProfileDto?> GetUserByUsernameAsync(string username, int currentUserId);
         Task<UserSummaryDto?> UpdateProfileAsync(int userId, UpdateProfileDto dto);
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace backend.DTOs
+namespace backend.DTOs
 {
     public class PostResponseDto
     {
@@ -11,6 +11,9 @@
         public string? ProfilePic { get; set; }
         public int LikesCount { get; set; }
         public bool IsLikedByCurrentUser { get; set; }
+        public int CommentsCount { get; set; }
+
+        /// <summary>Only filled for a single post (GET /api/post/{id}); lists send CommentsCount instead.</summary>
         public List<CommentResponseDto> Comments { get; set; } = new();
     }
 }
