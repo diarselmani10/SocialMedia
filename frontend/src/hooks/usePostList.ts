@@ -21,6 +21,7 @@ export const POST_QUERY_KEYS: QueryKey[] = [
   ["userPosts"],
   ["tagPosts"],
   ["post"],
+  ["moments"],
 ];
 
 /**

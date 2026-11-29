@@ -9,7 +9,7 @@ A phase-by-phase list of what the app must do, so work can be built and checked 
 - After each phase, run the phase's checks (bottom of each section) and note anything that failed under **Open issues**.
 - For new features, copy the template at the end and add a new phase.
 
-Status as of this writing: phases 1–9 are built and were checked in the session that built them. That session also wrote the tests, so the separate review in [QA.md](QA.md) still needs to be done.
+Status: phases 1–9 are built. An independent QA run on 2026-11-29 ([QA-REPORT.md](QA-REPORT.md)) passed 67 of 74 cases, failed 2 and found 1 more issue; all three are fixed (see **QA history** below).
 
 ---
 
@@ -19,7 +19,7 @@ Status as of this writing: phases 1–9 are built and were checked in the sessio
   Done when: usernames are 3–30 characters (letters, numbers, `_`, `.`), passwords are 8–128 characters, and duplicate email or username is rejected with a clear message. The same rules apply on the frontend and backend.
 - [x] **Log in** with email and password; wrong details show an error on the page without reloading it.
 - [x] **Google sign-in** creates or links an account, but only when Google says the email is verified.
-- [x] **Sessions:** access token lasts 15 minutes and is kept in memory only, not in `localStorage`. The refresh token is an httpOnly cookie, stored hashed in the database, and replaced on every refresh. Expired refresh tokens are deleted when the user logs in.
+- [x] **Sessions:** access token lasts exactly 15 minutes (no clock tolerance) and is kept in memory only, not in `localStorage`. The refresh token is an httpOnly cookie, stored hashed in the database, and replaced on every refresh. Expired refresh tokens are deleted when the user logs in.
   Done when: reloading the page keeps you logged in, and `localStorage` holds no token.
 - [x] **Same-site cookie:** in production, API calls go through Vercel (`/api/*` is forwarded to Render), so Firefox and Safari don't block the refresh cookie.
 - [x] **Log out** clears the session on the server and in the browser.
@@ -31,7 +31,7 @@ Phase checks: `dotnet test`; log in, reload, then check `localStorage` in DevToo
 ## Phase 2: Posts
 
 - [x] **Create a post** with text, a photo, or both (at least one is required). Text can be up to 2,000 characters.
-- [x] **Upload limits:** only JPEG, PNG, GIF and WebP, 5 MB at most.
+- [x] **Upload limits:** only JPEG, PNG, GIF and WebP, 5 MB at most. The server checks the file's actual bytes, so a renamed non-image is rejected with a clear message.
 - [x] **Edit** your own post (text only; an existing photo is kept). **Delete** your own post, after a confirmation.
 - [x] **Only the owner** can edit or delete a post (the API returns 403 for anyone else).
 - [x] **Like and unlike:** the count updates immediately and stays correct after a refresh.
@@ -53,10 +53,10 @@ Phase checks: with more than 20 posts, scroll to the bottom and confirm the next
 
 ## Phase 4: Post pages and comments
 
-- [x] **Post page** (`/post/:id`) shows the post, its full timestamp, likes, and all comments, oldest first.
+- [x] **Post page** (`/post/:id`) shows the post, its full timestamp, like and comment counts, and all comments, oldest first.
 - [x] **Reply** to a post (1–200 characters). The comment count updates on the post page and in every feed.
 - [x] **Delete your own comment.**
-- [x] **Missing post** shows "This post doesn't exist" instead of crashing.
+- [x] **Missing post** shows "This post doesn't exist" right away (4xx answers aren't retried).
 
 ## Phase 5: Social graph
 
@@ -94,7 +94,7 @@ Phase checks: with more than 20 posts, scroll to the bottom and confirm the next
 ## Phase 9: Layout, look and messages
 
 - [x] **Desktop:** left sidebar, center column, right column (search, suggestions, hashtags). **Tablet:** icon rail. **Phone:** bottom tab bar plus a floating "new post" button.
-- [x] **Moments row:** rings for people you follow who posted a photo or short text in the last 48 hours. Viewer with progress bars, auto-advance, tap and arrow-key navigation, and a "seen" state.
+- [x] **Moments row:** rings for people you follow who posted a photo or short text in the last 48 hours, loaded from `GET /api/post/moments` so they don't depend on how far the feed is scrolled. Viewer with progress bars, auto-advance, tap and arrow-key navigation, and a "seen" state.
 - [x] **Feed text posts** show as plain text; grids show them as tiles.
 - [x] **Light, dark and system themes**, remembered per browser, with no flash on load.
 - [x] **Blue brand color** with a blue speech-bubble logo; coral only for likes and badges.
@@ -113,7 +113,15 @@ Known gaps; not bugs in what's listed above.
 - [ ] No link previews.
 - [ ] Feeds don't update live; new posts appear after a refresh.
 - [ ] Display font (Bricolage Grotesque) hasn't been checked on the live site.
-- [ ] The independent review in [QA.md](QA.md) hasn't been run yet.
+- [ ] Messages has no unread badge in the navigation.
+- [ ] A message that arrives while its conversation is open still counts as unread in the list afterwards.
+- [ ] Upload success, Google sign-in and live-site checks (QA cases D-01 to D-04) haven't been run; they need Cloudinary keys and live access.
+
+## QA history
+
+| Date | Commit tested | Result | Follow-up |
+|---|---|---|---|
+| 2026-11-29 | `e41ac39` | 67 pass, 2 fail, 5 blocked, plus 1 extra finding | Fixed: L-02 (moments missing friends), C-02 (no comment count on post page), X-01 (tokens valid ~20 min). Also fixed from observations: 7-second wait on "not found" pages, missing focus ring on the post box, upload type check relying on Cloudinary. |
 
 ## Template for new work
 

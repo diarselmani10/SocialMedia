@@ -353,7 +353,15 @@ export default function PostCard({
         {isEditing ? editor : media}
         <div className="space-y-1.5 px-3 pb-3 pt-1 sm:px-0">
           {actions}
-          {likesLine}
+          <div className="flex flex-wrap items-baseline gap-x-4">
+            {likesLine}
+            <p className="text-[15px] text-steel">
+              <strong className="font-semibold text-ink-deep">
+                {post.commentsCount.toLocaleString()}
+              </strong>{" "}
+              {post.commentsCount === 1 ? "comment" : "comments"}
+            </p>
+          </div>
           {!isEditing && caption}
           <p className="pt-1 text-[13px] text-stone">
             <time dateTime={post.createdAt}>
