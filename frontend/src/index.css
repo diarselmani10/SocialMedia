@@ -10,9 +10,9 @@
  */
 @theme {
   /* Brand */
-  --color-primary: #6e56f8;
-  --color-primary-deep: #5a41ee;
-  --color-primary-soft: #efecff;
+  --color-primary: #1d7cf2;
+  --color-primary-deep: #1466d6;
+  --color-primary-soft: #e8f2fe;
   --color-accent: #ff5a7a; /* likes, highlights */
   --color-accent-soft: #ffe8ed;
 
@@ -55,9 +55,9 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #8b7bff;
-  --color-primary-deep: #a597ff;
-  --color-primary-soft: #241f45;
+  --color-primary: #2f8cff;
+  --color-primary-deep: #6aaeff;
+  --color-primary-soft: #0f2540;
   --color-accent: #ff6b88;
   --color-accent-soft: #3a1822;
 
@@ -126,7 +126,7 @@
 @layer components {
   /* Buttons: pills. Solid = primary, tinted = secondary, outline = ghost */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary/25 transition hover:bg-primary-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-disabled disabled:shadow-none dark:text-[#0c0c10];
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary/25 transition hover:bg-primary-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-disabled disabled:shadow-none;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary-soft px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary/15 active:scale-[0.98] disabled:opacity-50;
@@ -149,7 +149,7 @@
     @apply inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft;
   }
   .pill-tab-active {
-    @apply border-primary bg-primary text-white dark:text-[#0c0c10];
+    @apply border-primary bg-primary text-white;
   }
   .pill-tab-soft {
     @apply border-transparent bg-primary-soft text-primary-deep;

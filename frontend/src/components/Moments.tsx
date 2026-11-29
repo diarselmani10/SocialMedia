@@ -266,7 +266,7 @@ export default function Moments({
                 <span
                   className={`rounded-full p-[2.5px] ${
                     unseen
-                      ? "bg-[conic-gradient(from_200deg,#ff5a7a,#ffb35a,#6e56f8,#ff5a7a)]"
+                      ? "bg-[conic-gradient(from_200deg,#ff5a7a,#ffb35a,#1d7cf2,#ff5a7a)]"
                       : "bg-hairline"
                   }`}
                 >

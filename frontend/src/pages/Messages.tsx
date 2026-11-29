@@ -247,7 +247,7 @@ export default function Messages() {
                       </p>
                     </div>
                     {conv.unreadCount > 0 && (
-                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white dark:text-[#0c0c10]">
+                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white">
                         {conv.unreadCount}
                       </span>
                     )}
@@ -305,7 +305,7 @@ export default function Messages() {
                       title={new Date(msg.createdAt).toLocaleString()}
                       className={`max-w-[75%] rounded-3xl px-4 py-2.5 text-sm shadow-sm ${
                         isMe
-                          ? "rounded-br-md bg-gradient-to-br from-primary to-primary-deep text-white dark:text-[#0c0c10]"
+                          ? "rounded-br-md bg-gradient-to-br from-primary to-primary-deep text-white"
                           : "rounded-bl-md bg-surface-soft text-ink-deep"
                       }`}
                     >

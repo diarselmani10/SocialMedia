@@ -18,12 +18,12 @@ export default function AuthShell({
   return (
     <div className="grid min-h-dvh bg-canvas lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel (desktop only) */}
-      <aside className="relative hidden overflow-hidden bg-[#140f2e] p-12 text-white lg:flex lg:flex-col">
+      <aside className="relative hidden overflow-hidden bg-[#071a33] p-12 text-white lg:flex lg:flex-col">
         <div
           className="pointer-events-none absolute inset-0"
           aria-hidden="true"
         >
-          <div className="animate-drift absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-[#6e56f8] opacity-60 blur-3xl" />
+          <div className="animate-drift absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-[#1d7cf2] opacity-70 blur-3xl" />
           <div
             className="animate-drift absolute -bottom-32 right-[-6rem] h-[30rem] w-[30rem] rounded-full bg-[#ff5a7a] opacity-45 blur-3xl"
             style={{ animationDelay: "-6s" }}
@@ -40,7 +40,7 @@ export default function AuthShell({
           <h2 className="font-display text-6xl font-extrabold leading-[0.98] tracking-[-0.035em] text-white">
             Your people,
             <br />
-            <span className="bg-gradient-to-r from-[#c4b8ff] to-[#ffb3c2] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#9fd2ff] to-[#ffffff] bg-clip-text text-transparent">
               in real time.
             </span>
           </h2>
@@ -53,7 +53,7 @@ export default function AuthShell({
           <div className="relative mt-12 h-56" aria-hidden="true">
             <div className="animate-float absolute left-0 top-0 w-72 rounded-2xl border border-white/15 bg-white/10 p-4 shadow-2xl backdrop-blur-xl">
               <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-[#a28bff] to-[#ff8fa3]" />
+                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-[#4aa8ff] to-[#ff8fa3]" />
                 <div>
                   <div className="text-sm font-bold">maya.lens</div>
                   <div className="text-xs text-white/60">
@@ -61,7 +61,7 @@ export default function AuthShell({
                   </div>
                 </div>
               </div>
-              <div className="mt-3 h-20 rounded-xl bg-gradient-to-br from-[#7c5cff]/70 via-[#b06ab3]/60 to-[#ff8a5c]/60" />
+              <div className="mt-3 h-20 rounded-xl bg-gradient-to-br from-[#1d7cf2]/70 via-[#38bdf8]/50 to-[#ff8a5c]/60" />
               <div className="mt-3 flex gap-4 text-xs text-white/80">
                 <span className="flex items-center gap-1">
                   <Heart size={14} className="fill-[#ff5a7a] text-[#ff5a7a]" />{" "}

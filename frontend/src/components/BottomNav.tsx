@@ -19,7 +19,7 @@ export default function BottomNav() {
           type="button"
           onClick={openComposer}
           aria-label="New post"
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-float transition active:scale-95 md:hidden dark:text-[#0c0c10]"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-float transition active:scale-95 md:hidden"
         >
           <PenSquare size={22} />
         </button>
