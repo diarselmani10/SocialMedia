@@ -1,0 +1,128 @@
+# Implementation checklist
+
+A phase-by-phase list of what the app must do, so work can be built and checked one item at a time instead of in a single pass.
+
+**How to use it**
+
+- Work through one phase at a time, in order. Don't start the next phase until every item in the current one is checked.
+- An item is done only when its **Done when** line has been verified (a test passes, or you saw it work in the browser). "The code is written" isn't done.
+- After each phase, run the phase's checks (bottom of each section) and note anything that failed under **Open issues**.
+- For new features, copy the template at the end and add a new phase.
+
+Status as of this writing: phases 1–9 are built and were checked in the session that built them. That session also wrote the tests, so the separate review in [QA.md](QA.md) still needs to be done.
+
+---
+
+## Phase 1: Accounts and security
+
+- [x] **Register** with username, email and password.
+  Done when: usernames are 3–30 characters (letters, numbers, `_`, `.`), passwords are 8–128 characters, and duplicate email or username is rejected with a clear message. The same rules apply on the frontend and backend.
+- [x] **Log in** with email and password; wrong details show an error on the page without reloading it.
+- [x] **Google sign-in** creates or links an account, but only when Google says the email is verified.
+- [x] **Sessions:** access token lasts 15 minutes and is kept in memory only, not in `localStorage`. The refresh token is an httpOnly cookie, stored hashed in the database, and replaced on every refresh. Expired refresh tokens are deleted when the user logs in.
+  Done when: reloading the page keeps you logged in, and `localStorage` holds no token.
+- [x] **Same-site cookie:** in production, API calls go through Vercel (`/api/*` is forwarded to Render), so Firefox and Safari don't block the refresh cookie.
+- [x] **Log out** clears the session on the server and in the browser.
+- [x] **Chat security:** the SignalR hub requires login, and each user is placed in their own group by the server, based on their token. A client can't join someone else's group.
+- [x] **Errors:** crashes return a JSON 500 that still carries CORS headers, and the exception is logged.
+
+Phase checks: `dotnet test`; log in, reload, then check `localStorage` in DevTools.
+
+## Phase 2: Posts
+
+- [x] **Create a post** with text, a photo, or both (at least one is required). Text can be up to 2,000 characters.
+- [x] **Upload limits:** only JPEG, PNG, GIF and WebP, 5 MB at most.
+- [x] **Edit** your own post (text only; an existing photo is kept). **Delete** your own post, after a confirmation.
+- [x] **Only the owner** can edit or delete a post (the API returns 403 for anyone else).
+- [x] **Like and unlike:** the count updates immediately and stays correct after a refresh.
+- [x] **Double-click a photo** to like it, with a heart animation. A single click opens the full-screen viewer.
+- [x] **Share** opens the phone's share sheet, or copies the post link on desktop.
+- [x] **Rich text:** `#hashtags`, `@mentions` and `https://` links become links. Links open in a new tab with `rel="noopener noreferrer nofollow ugc"`. No HTML from posts is ever rendered.
+
+Phase checks: create, edit and delete a post; try uploading a `.txt` file and a 6 MB image.
+
+## Phase 3: Feeds
+
+- [x] **Following feed:** your posts plus posts from people you follow (accepted follows only).
+- [x] **Discover feed:** everyone's posts.
+- [x] **Pagination:** 20 posts per page using `?beforeId=…`, newest first, with no duplicates or gaps. More posts load as you scroll.
+- [x] **Feed lists** send comment counts, not every comment.
+- [x] **Empty states** tell the user what to do next (find people, browse Discover).
+
+Phase checks: with more than 20 posts, scroll to the bottom and confirm the next page loads with nothing repeated.
+
+## Phase 4: Post pages and comments
+
+- [x] **Post page** (`/post/:id`) shows the post, its full timestamp, likes, and all comments, oldest first.
+- [x] **Reply** to a post (1–200 characters). The comment count updates on the post page and in every feed.
+- [x] **Delete your own comment.**
+- [x] **Missing post** shows "This post doesn't exist" instead of crashing.
+
+## Phase 5: Social graph
+
+- [x] **Follow** sends a request; the button changes to "Requested".
+- [x] **Accept or decline** requests from Notifications → Requests.
+- [x] **Unfollow**, **cancel a request**, and **remove a follower** all work.
+- [x] **"Follows you"** badge appears on profiles and in suggestions.
+- [x] **Followers / Following** lists, reachable from your own profile.
+
+## Phase 6: Notifications
+
+- [x] **Likes, comments and accepted follow requests** create notifications that record who did it and which post it's about.
+- [x] **Liking, unliking and liking again** doesn't send a second notification.
+- [x] **The list** shows read and unread items (newest 50), with the person's avatar, an icon for the type, and a post preview or thumbnail.
+- [x] **Opening the page** marks everything read; the bell badge shows unread notifications plus pending requests.
+- [x] **Clicking a notification** opens the post (or the person's profile).
+- [x] **Old notifications** from before this feature show their original text.
+
+## Phase 7: Hashtags, mentions and Explore
+
+- [x] **Hashtag page** (`/tag/:tag`): whole tag only (`#cat` doesn't match `#cats`), case-insensitive, paginated.
+- [x] **Trending:** hashtags from the last 7 days ranked by people, then posts, then most recent use.
+- [x] **Mentions:** `/u/:username` opens that person's profile, or shows "No one goes by @name".
+- [x] **Search** finds people by name. Typing `#something` offers that hashtag's page.
+- [x] **Explore** has three tabs: **Posts** (photo mosaic), **Hashtags**, and **People** (suggestions with Follow).
+
+## Phase 8: Profiles
+
+- [x] **Header:** avatar, post/follower/following counts, bio with links, join date.
+- [x] **Buttons:** Edit profile (yours), or Follow / Following / Requested plus Message (others).
+- [x] **Edit profile** dialog: change photo and bio (300 characters max).
+- [x] **Grid tab:** every post as a square tile (photos, or text on the author's color); like and comment counts on hover.
+- [x] **List tab:** full posts.
+
+## Phase 9: Layout, look and messages
+
+- [x] **Desktop:** left sidebar, center column, right column (search, suggestions, hashtags). **Tablet:** icon rail. **Phone:** bottom tab bar plus a floating "new post" button.
+- [x] **Moments row:** rings for people you follow who posted a photo or short text in the last 48 hours. Viewer with progress bars, auto-advance, tap and arrow-key navigation, and a "seen" state.
+- [x] **Feed text posts** show as plain text; grids show them as tiles.
+- [x] **Light, dark and system themes**, remembered per browser, with no flash on load.
+- [x] **Blue brand color** with a blue speech-bubble logo; coral only for likes and badges.
+- [x] **Messages:** start a chat with someone you follow; messages arrive live through SignalR; unread counts.
+- [x] **Old links still work:** `/addfriends` and `/followrequests` redirect.
+- [x] **Accessibility basics:** visible keyboard focus, labelled icon buttons, reduced motion respected.
+
+---
+
+## Open issues
+
+Known gaps; not bugs in what's listed above.
+
+- [ ] No reposts or quote posts.
+- [ ] No bookmarks.
+- [ ] No link previews.
+- [ ] Feeds don't update live; new posts appear after a refresh.
+- [ ] Display font (Bricolage Grotesque) hasn't been checked on the live site.
+- [ ] The independent review in [QA.md](QA.md) hasn't been run yet.
+
+## Template for new work
+
+```markdown
+## Phase N: <feature name>
+
+- [ ] **<Item>.** Done when: <something you can observe or test>.
+- [ ] **<Item>.** Done when: <...>.
+- [ ] **Tests:** <which tests were added and pass>.
+
+Phase checks: <commands to run and things to click through>.
+```
