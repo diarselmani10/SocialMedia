@@ -21,13 +21,11 @@ import {
 import { fullDate, postTimestamp, timeAgo } from "../utils/timeAgo";
 import { optimizeCloudinaryUrl } from "../utils/cloudinary";
 import { postUrl, shareLink } from "../utils/share";
-import { isTextTile } from "../utils/textTile";
 import { useToast } from "../context/ToastContext";
 import Avatar from "./Avatar";
 import RichText from "./RichText";
 import Menu, { type MenuItem } from "./Menu";
 import Lightbox from "./Lightbox";
-import TextTile from "./TextTile";
 
 interface PostCardProps {
   post: Post;
@@ -57,7 +55,8 @@ export default function PostCard({
     currentUserId != null && post.userId === Number(currentUserId);
   const profileHref = isOwner ? "/myprofile" : `/user/${post.userId}`;
   const postHref = `/post/${post.id}`;
-  const tile = isTextTile(post);
+  // Text-only posts read like a status update; photos get a caption under them.
+  const textOnly = !post.imageUrl;
 
   // ---- cache helpers: keep every list (feeds, profiles, tags, post page) in sync ----
   const updateAll = (updater: (posts: Post[]) => Post[]) =>
@@ -219,7 +218,7 @@ export default function PostCard({
     </div>
   );
 
-  // Photo, text tile, or nothing (long text posts are captions only).
+  // Photo (caption shown below it) or the text itself for text-only posts.
   const media = post.imageUrl ? (
     <button
       type="button"
@@ -237,12 +236,15 @@ export default function PostCard({
       />
       {heartBurst}
     </button>
-  ) : tile ? (
+  ) : textOnly && post.content ? (
     <div
       onDoubleClick={onMediaDoubleClick}
-      className="relative overflow-hidden [touch-action:manipulation] sm:rounded-md"
+      className="relative px-3 pb-1 sm:px-0 [touch-action:manipulation]"
     >
-      <TextTile post={post} />
+      <RichText
+        text={post.content}
+        className={`text-ink ${isDetail ? "text-[19px] leading-relaxed" : "text-[16px] leading-snug"}`}
+      />
       {heartBurst}
     </div>
   ) : null;
@@ -296,8 +298,8 @@ export default function PostCard({
     </p>
   );
 
-  // Caption: username then text, like a photo caption. Tiles already show the text.
-  const caption = !tile && post.content && (
+  // Caption: username then text, under a photo.
+  const caption = !textOnly && post.content && (
     <p className="text-[15px] leading-snug text-ink">
       <Link to={profileHref} className="mr-1.5 font-semibold text-ink-deep">
         {post.username}
