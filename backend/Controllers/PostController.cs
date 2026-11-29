@@ -52,6 +52,15 @@ namespace backend.Controllers
             return Ok(await _postService.GetExploreAsync(userId.Value, beforeId, limit));
         }
 
+        [HttpGet("moments")]
+        public async Task<IActionResult> GetMoments()
+        {
+            int? userId = User.GetCurrentUserId();
+            if (userId == null) return Unauthorized("Invalid user ID in token");
+
+            return Ok(await _postService.GetMomentsAsync(userId.Value));
+        }
+
         [HttpGet("trending")]
         public async Task<IActionResult> GetTrendingTags([FromQuery] int limit = 8)
         {
@@ -144,6 +153,13 @@ namespace backend.Controllers
             if (!AllowedImageTypes.Contains(file.ContentType) || !AllowedImageExtensions.Contains(extension))
                 return BadRequest("Only JPEG, PNG, GIF and WebP images are allowed");
 
+            // Check the actual bytes, not just the name and declared type.
+            await using (var header = file.OpenReadStream())
+            {
+                if (!await ImageSignature.IsSupportedImageAsync(header))
+                    return BadRequest("That file isn't a valid JPEG, PNG, GIF or WebP image");
+            }
+
             using var stream = file.OpenReadStream();
             var uploadParams = new ImageUploadParams
             {
@@ -151,7 +167,6 @@ namespace backend.Controllers
                 Folder = "odinbook"
             };
 
-            // Cloudinary decodes the file as an image and rejects anything that isn't one.
             var result = await cloudinary.UploadAsync(uploadParams);
             if (result.Error != null || result.SecureUrl == null)
                 return BadRequest("Image upload failed");

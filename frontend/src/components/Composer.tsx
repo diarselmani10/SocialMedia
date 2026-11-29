@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Loader2, X } from "lucide-react";
+import axios from "axios";
 import api from "../Api";
 import Avatar from "./Avatar";
 import { useCurrentUser } from "../hooks/useCurrentUser";
@@ -139,13 +140,22 @@ export default function Composer({
       queryClient.invalidateQueries({ queryKey: ["user", myId] });
       queryClient.invalidateQueries({ queryKey: ["trendingTags"] });
       queryClient.invalidateQueries({ queryKey: ["tagPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["moments"] });
       reset();
       setFocused(false);
       toast("Your post is live");
       onPosted?.();
     },
-    onError: () =>
-      toast("Couldn't publish your post. Please try again.", "error"),
+    onError: (error) => {
+      // A 400 carries a specific reason (e.g. "That file isn't a valid … image").
+      const reason =
+        axios.isAxiosError(error) &&
+        error.response?.status === 400 &&
+        typeof error.response.data === "string"
+          ? error.response.data
+          : "Couldn't publish your post. Please try again.";
+      toast(reason, "error");
+    },
   });
 
   const trimmed = content.trim();

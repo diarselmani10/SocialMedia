@@ -36,7 +36,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = jwtIssuer,
             ValidAudience = jwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey!))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey!)),
+            // The same server issues and checks tokens, so no clock tolerance is needed:
+            // a 15-minute token is rejected after 15 minutes (the default allows 5 more).
+            ClockSkew = TimeSpan.Zero
         };
 
         // Browsers can't send an Authorization header on WebSocket connections,

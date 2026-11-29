@@ -11,6 +11,9 @@ import AccountMenu from "../components/AccountMenu";
 import { LogoMark } from "../components/Logo";
 import { usePostList } from "../hooks/usePostList";
 import { useAuth } from "../context/useAuth";
+import { useQuery } from "@tanstack/react-query";
+import api from "../Api";
+import type { Post } from "../types/Home";
 
 const FEEDS = [
   { id: "following", label: "Following" },
@@ -23,14 +26,21 @@ export default function Home() {
   const [params, setParams] = useSearchParams();
   const feed = params.get("feed") === "discover" ? "discover" : "following";
 
-  // The Following feed also feeds the moments row, so it always loads.
-  const following = usePostList(["posts"], "/post", true);
+  const following = usePostList(["posts"], "/post", feed === "following");
   const discover = usePostList(
     ["explorePosts"],
     "/post/explore",
     feed === "discover",
   );
   const list = feed === "following" ? following : discover;
+
+  // Recent posts for the moments row come from their own endpoint, so rings
+  // don't depend on how far the feed has been scrolled.
+  const { data: moments = [] } = useQuery<Post[]>({
+    queryKey: ["moments"],
+    queryFn: async () => (await api.get("/post/moments")).data,
+    staleTime: 60_000,
+  });
 
   const feedSwitch = (
     <div
@@ -74,13 +84,13 @@ export default function Home() {
         </header>
 
         <div className="hidden pt-6 sm:block" />
-        <Moments posts={following.posts} myId={myId} />
+        <Moments posts={moments} myId={myId} />
 
         <div className="flex items-center justify-between px-4 py-3 sm:px-0">
           {feedSwitch}
         </div>
 
-        <div className="mb-2 hidden rounded-2xl border border-hairline-soft bg-surface px-4 py-3 sm:block">
+        <div className="mb-2 hidden rounded-2xl border border-hairline-soft bg-surface px-4 py-3 transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15 sm:block">
           <Composer compact />
         </div>
 

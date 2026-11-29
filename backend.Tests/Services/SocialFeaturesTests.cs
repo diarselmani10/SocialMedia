@@ -208,6 +208,42 @@ namespace backend.Tests.Services
             Assert.Equal(new[] { "zebra", "apple" }, trending.Select(t => t.Tag));
         }
 
+        // ---------- Moments ----------
+
+        [Fact]
+        public async Task GetMomentsAsync_ReturnsRecentPhotoAndShortTextFromYouAndPeopleYouFollow()
+        {
+            using var context = await SeedUsersAsync("alice", "bob", "carol");
+            context.Follows.Add(new Follow { FollowerId = 1, FollowingId = 2, Status = FollowStatus.Accepted, CreatedAt = DateTime.UtcNow });
+            context.Posts.Add(NewPost(1, 2, "bob photo", minutesAgo: 60, imageUrl: "https://img/1.png"));
+            context.Posts.Add(NewPost(2, 2, "short text"));
+            context.Posts.Add(NewPost(3, 2, new string('x', 300)));                       // too long
+            context.Posts.Add(NewPost(4, 2, "old photo", minutesAgo: 60 * 49, imageUrl: "https://img/4.png")); // too old
+            context.Posts.Add(NewPost(5, 3, "not followed", imageUrl: "https://img/5.png"));
+            context.Posts.Add(NewPost(6, 1, "my own"));
+            // Lots of newer posts by alice must not push bob's out (the QA bug).
+            for (int i = 100; i < 130; i++) context.Posts.Add(NewPost(i, 1, new string('y', 300)));
+            await context.SaveChangesAsync();
+
+            var moments = await new PostService(context).GetMomentsAsync(currentUserId: 1);
+
+            Assert.Equal(new[] { 1, 2, 6 }, moments.Select(p => p.Id).OrderBy(i => i));
+        }
+
+        // ---------- Upload check ----------
+
+        [Theory]
+        [InlineData(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }, true)]                                   // JPEG
+        [InlineData(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }, true)]           // PNG
+        [InlineData(new byte[] { 0x47, 0x49, 0x46, 0x38, 0x39, 0x61 }, true)]                       // GIF89a
+        [InlineData(new byte[] { 0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50 }, true)] // WebP
+        [InlineData(new byte[] { 0x68, 0x65, 0x6C, 0x6C, 0x6F }, false)]                            // "hello"
+        [InlineData(new byte[] { 0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45 }, false)] // WAV
+        public void ImageSignature_RecognisesRealImagesOnly(byte[] header, bool expected)
+        {
+            Assert.Equal(expected, ImageSignature.IsSupportedImage(header));
+        }
+
         // ---------- Mentions ----------
 
         [Fact]

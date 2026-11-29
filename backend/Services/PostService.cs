@@ -106,6 +106,33 @@ namespace backend.Services
             return await PageAsync(query, currentUserId, beforeId, limit);
         }
 
+        public const int MomentsWindowHours = 48;
+        public const int MomentsTextMaxLength = 220;
+
+        /// <summary>
+        /// Posts for the moments row: yours and people you follow, from the last 48 hours,
+        /// that have a photo or are short text. Independent of how far the feed is scrolled.
+        /// </summary>
+        public async Task<List<PostResponseDto>> GetMomentsAsync(int currentUserId)
+        {
+            var since = DateTime.UtcNow.AddHours(-MomentsWindowHours);
+            return await _context.Posts
+                .AsNoTracking()
+                .Where(p => p.CreatedAt >= since)
+                .Where(p => p.UserId == currentUserId ||
+                            _context.Follows.Any(f =>
+                                f.FollowerId == currentUserId &&
+                                f.FollowingId == p.UserId &&
+                                f.Status == FollowStatus.Accepted))
+                .Where(p => (p.ImageUrl != null && p.ImageUrl != "") ||
+                            (p.Content != "" && p.Content.Length <= MomentsTextMaxLength))
+                .OrderByDescending(p => p.CreatedAt)
+                .ThenByDescending(p => p.Id)
+                .Take(150)
+                .Select(ToSummaryDto(currentUserId))
+                .ToListAsync();
+        }
+
         /// <summary>Everyone's posts, newest first (the "Discover" tab).</summary>
         public async Task<List<PostResponseDto>> GetExploreAsync(int currentUserId, int? beforeId = null, int limit = DefaultPageSize)
         {
