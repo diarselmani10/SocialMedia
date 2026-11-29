@@ -45,8 +45,8 @@ export function TrendingList({ limit = 6 }: { limit?: number }) {
                 #{t.tag}
               </span>
               <span className="block text-[13px] text-stone">
-                {t.peopleCount} {t.peopleCount === 1 ? "person" : "people"} ·{" "}
-                {t.postCount} {t.postCount === 1 ? "post" : "posts"}
+                {t.postCount} {t.postCount === 1 ? "post" : "posts"} by{" "}
+                {t.peopleCount} {t.peopleCount === 1 ? "person" : "people"}
               </span>
             </span>
           </Link>
@@ -126,15 +126,8 @@ export default function RightSidebar({
           </section>
         )}
 
-        <p className="px-4 text-[13px] leading-6 text-stone">
-          <Link to="/explore" className="hover:underline">
-            Explore
-          </Link>{" "}
-          ·{" "}
-          <Link to="/notifications" className="hover:underline">
-            Notifications
-          </Link>{" "}
-          · © {new Date().getFullYear()} SocialMedia
+        <p className="px-4 text-xs text-stone">
+          © {new Date().getFullYear()} SocialMedia
         </p>
       </div>
     </aside>

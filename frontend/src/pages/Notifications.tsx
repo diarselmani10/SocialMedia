@@ -95,7 +95,7 @@ function NotificationRow({
             title={fullDate(n.createdAt)}
             className="text-stone"
           >
-            · {timeAgo(n.createdAt)}
+            {timeAgo(n.createdAt)}
           </time>
         </p>
         {n.postPreview && (
@@ -182,9 +182,7 @@ function RequestsTab() {
               >
                 {r.username}
               </Link>
-              <p className="text-sm text-stone">
-                wants to follow you · {timeAgo(r.createdAt)}
-              </p>
+              <p className="text-sm text-stone">wants to follow you</p>
             </div>
             <button
               onClick={() =>

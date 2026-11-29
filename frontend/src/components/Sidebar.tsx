@@ -34,7 +34,7 @@ export default function Sidebar() {
         <NavLink
           to="/"
           aria-label="SocialMedia home"
-          className="mb-3 flex items-center gap-3 rounded-full p-2.5 text-xl font-extrabold tracking-tight text-ink-deep transition hover:bg-surface-soft"
+          className="mb-3 flex items-center gap-3 rounded-full p-2.5 font-display text-[23px] font-extrabold tracking-[-0.03em] text-ink-deep transition hover:bg-surface-soft"
         >
           <LogoMark size={36} />
           <span className="hidden xl:inline">SocialMedia</span>

@@ -18,9 +18,14 @@ function shortUrl(url: string): string {
 export default function RichText({
   text,
   className = "",
+  as: Tag = "p",
+  linkClassName = linkClass,
 }: {
   text: string;
   className?: string;
+  /** "span" to flow inline after a username (captions). */
+  as?: "p" | "span";
+  linkClassName?: string;
 }) {
   const parts: ReactNode[] = [];
   let last = 0;
@@ -40,7 +45,7 @@ export default function RichText({
           href={clean}
           target="_blank"
           rel="noopener noreferrer nofollow ugc"
-          className={linkClass}
+          className={linkClassName}
         >
           {shortUrl(clean)}
         </a>,
@@ -54,7 +59,7 @@ export default function RichText({
           <Link
             key={key++}
             to={`/tag/${encodeURIComponent(tag)}`}
-            className={linkClass}
+            className={linkClassName}
           >
             #{tag}
           </Link>,
@@ -65,7 +70,7 @@ export default function RichText({
         <Link
           key={key++}
           to={`/u/${encodeURIComponent(mention)}`}
-          className={linkClass}
+          className={linkClassName}
         >
           @{mention}
         </Link>,
@@ -78,10 +83,10 @@ export default function RichText({
   if (last < text.length) parts.push(text.slice(last));
 
   return (
-    <p className={`whitespace-pre-wrap break-words ${className}`}>
+    <Tag className={`whitespace-pre-wrap break-words ${className}`}>
       {parts.map((part, i) => (
         <Fragment key={i}>{part}</Fragment>
       ))}
-    </p>
+    </Tag>
   );
 }

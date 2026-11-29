@@ -7,7 +7,7 @@ import {
   MessageCircle,
   MoreHorizontal,
   Pencil,
-  Share,
+  Send,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -18,24 +18,21 @@ import {
   POST_QUERY_KEYS,
   type CachedPosts,
 } from "../hooks/usePostList";
-import {
-  compactNumber,
-  fullDate,
-  postTimestamp,
-  timeAgo,
-} from "../utils/timeAgo";
+import { fullDate, postTimestamp, timeAgo } from "../utils/timeAgo";
 import { optimizeCloudinaryUrl } from "../utils/cloudinary";
 import { postUrl, shareLink } from "../utils/share";
+import { isTextTile } from "../utils/textTile";
 import { useToast } from "../context/ToastContext";
 import Avatar from "./Avatar";
 import RichText from "./RichText";
 import Menu, { type MenuItem } from "./Menu";
 import Lightbox from "./Lightbox";
+import TextTile from "./TextTile";
 
 interface PostCardProps {
   post: Post;
   currentUserId?: string | number;
-  /** "detail" = the big version at the top of a post page. */
+  /** "detail" = the version at the top of a post page. */
   variant?: "feed" | "detail";
   /** Kept so older callers still compile; every cached list is updated. */
   queryKey?: unknown;
@@ -60,6 +57,7 @@ export default function PostCard({
     currentUserId != null && post.userId === Number(currentUserId);
   const profileHref = isOwner ? "/myprofile" : `/user/${post.userId}`;
   const postHref = `/post/${post.id}`;
+  const tile = isTextTile(post);
 
   // ---- cache helpers: keep every list (feeds, profiles, tags, post page) in sync ----
   const updateAll = (updater: (posts: Post[]) => Post[]) =>
@@ -136,7 +134,7 @@ export default function PostCard({
       postUrl(post.id),
       `Post by ${post.username}`,
     );
-    if (result === "copied") toast("Link copied to clipboard");
+    if (result === "copied") toast("Link copied");
     if (result === "failed") toast("Couldn't copy the link", "error");
   };
 
@@ -171,56 +169,30 @@ export default function PostCard({
     { label: "Copy link", icon: <Link2 size={17} />, onSelect: share },
   ];
 
-  // Clicking the empty space of a feed row opens the post, like on other social sites.
-  const onRowClick = (e: React.MouseEvent) => {
-    if (isDetail || isEditing) return;
-    const target = e.target as HTMLElement;
-    if (target.closest("a, button, input, textarea, label, [data-no-nav]"))
-      return;
-    if (window.getSelection()?.toString()) return;
-    navigate(postHref);
-  };
-
-  // Single click opens the image, double click likes it (with a heart burst).
-  const onImageClick = () => {
+  // Single click opens the photo, double click likes it with a heart burst.
+  const onMediaClick = () => {
     window.clearTimeout(clickTimer.current);
+    if (!post.imageUrl) return;
     clickTimer.current = window.setTimeout(() => setLightboxOpen(true), 250);
   };
-  const onImageDoubleClick = () => {
+  const onMediaDoubleClick = () => {
     window.clearTimeout(clickTimer.current);
     if (!post.isLikedByCurrentUser) likeMutation.mutate(true);
     setBurst((n) => n + 1);
   };
 
-  const header = (
-    <div className="flex min-w-0 items-center gap-1.5 text-[15px] leading-5">
-      <Link
-        to={profileHref}
-        className="truncate font-bold text-ink-deep hover:underline"
-      >
-        {post.username}
-      </Link>
-      {!isDetail && (
-        <>
-          <span className="text-stone" aria-hidden="true">
-            ·
-          </span>
-          <Link
-            to={postHref}
-            className="shrink-0 text-stone hover:underline"
-            title={fullDate(post.createdAt)}
-          >
-            <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
-          </Link>
-        </>
-      )}
-    </div>
+  const heartBurst = burst > 0 && (
+    <Heart
+      key={burst}
+      size={104}
+      className="animate-heart-burst pointer-events-none absolute left-1/2 top-1/2 fill-white text-white drop-shadow-lg"
+    />
   );
 
-  const body = isEditing ? (
-    <div className="mt-2" data-no-nav>
+  const editor = (
+    <div className="px-3 py-3 sm:px-0">
       <textarea
-        className="input h-auto min-h-24 resize-y py-3"
+        className="input h-auto min-h-28 resize-y py-3"
         value={editContent}
         maxLength={2000}
         autoFocus
@@ -245,169 +217,173 @@ export default function PostCard({
         </button>
       </div>
     </div>
-  ) : (
-    <>
-      {post.content && (
-        <RichText
-          text={post.content}
-          className={`mt-0.5 text-ink ${isDetail ? "text-[19px] leading-relaxed" : "text-[15px] leading-normal"}`}
-        />
-      )}
-      {post.imageUrl && (
-        <button
-          type="button"
-          onClick={onImageClick}
-          onDoubleClick={onImageDoubleClick}
-          aria-label="Open image"
-          className="relative mt-3 block w-full overflow-hidden rounded-2xl border border-hairline-soft bg-surface-soft [touch-action:manipulation]"
-        >
-          <img
-            src={optimizeCloudinaryUrl(post.imageUrl, 1200)}
-            alt={`Image posted by ${post.username}`}
-            loading="lazy"
-            className="max-h-[32rem] w-full object-cover"
-            onError={(e) =>
-              e.currentTarget.parentElement?.classList.add("hidden")
-            }
-          />
-          {burst > 0 && (
-            <Heart
-              key={burst}
-              size={96}
-              className="animate-heart-burst pointer-events-none absolute left-1/2 top-1/2 fill-white text-white drop-shadow-lg"
-            />
-          )}
-        </button>
-      )}
-    </>
   );
 
-  const actions = (
-    <div
-      className={`flex items-center ${isDetail ? "justify-around border-y border-hairline-soft py-1" : "-ml-2 mt-1.5 max-w-md justify-between"}`}
+  // Photo, text tile, or nothing (long text posts are captions only).
+  const media = post.imageUrl ? (
+    <button
+      type="button"
+      onClick={onMediaClick}
+      onDoubleClick={onMediaDoubleClick}
+      aria-label="Open photo"
+      className="relative block w-full overflow-hidden bg-surface-soft [touch-action:manipulation] sm:rounded-md"
     >
-      <Link
-        to={postHref}
-        aria-label={`${post.commentsCount} comments`}
-        className="group/action flex items-center gap-1 rounded-full text-[13px] font-medium text-steel transition hover:text-primary"
-      >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full transition group-hover/action:bg-primary-soft">
-          <MessageCircle size={19} />
-        </span>
-        {post.commentsCount > 0 && compactNumber(post.commentsCount)}
-      </Link>
+      <img
+        src={optimizeCloudinaryUrl(post.imageUrl, 1080)}
+        alt={`Photo by ${post.username}`}
+        loading="lazy"
+        className="max-h-[585px] w-full object-cover"
+        onError={(e) => e.currentTarget.parentElement?.classList.add("hidden")}
+      />
+      {heartBurst}
+    </button>
+  ) : tile ? (
+    <div
+      onDoubleClick={onMediaDoubleClick}
+      className="relative overflow-hidden [touch-action:manipulation] sm:rounded-md"
+    >
+      <TextTile post={post} />
+      {heartBurst}
+    </div>
+  ) : null;
+
+  const actions = (
+    <div className="-ml-2 flex items-center gap-1">
       <button
         type="button"
         onClick={toggleLike}
         aria-pressed={post.isLikedByCurrentUser}
         aria-label={post.isLikedByCurrentUser ? "Unlike" : "Like"}
-        className={`group/action flex items-center gap-1 rounded-full text-[13px] font-medium transition ${
-          post.isLikedByCurrentUser
-            ? "text-accent"
-            : "text-steel hover:text-accent"
+        className={`flex h-10 w-10 items-center justify-center rounded-full transition hover:opacity-70 ${
+          post.isLikedByCurrentUser ? "text-accent" : "text-ink-deep"
         }`}
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full transition group-hover/action:bg-accent-soft">
-          <Heart
-            size={19}
-            className={`transition-transform group-active/action:scale-125 ${
-              post.isLikedByCurrentUser ? "animate-like-pop fill-current" : ""
-            }`}
-          />
-        </span>
-        {post.likesCount > 0 && compactNumber(post.likesCount)}
+        <Heart
+          size={26}
+          strokeWidth={1.9}
+          className={
+            post.isLikedByCurrentUser ? "animate-like-pop fill-current" : ""
+          }
+        />
       </button>
+      <Link
+        to={postHref}
+        aria-label="Comment"
+        className="flex h-10 w-10 items-center justify-center rounded-full text-ink-deep transition hover:opacity-70"
+      >
+        <MessageCircle size={25} strokeWidth={1.9} className="-scale-x-100" />
+      </Link>
       <button
         type="button"
         onClick={share}
         aria-label="Share post"
-        className="group/action flex items-center rounded-full text-steel transition hover:text-primary"
+        className="flex h-10 w-10 items-center justify-center rounded-full text-ink-deep transition hover:opacity-70"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full transition group-hover/action:bg-primary-soft">
-          <Share size={18} />
-        </span>
+        <Send size={23} strokeWidth={1.9} />
       </button>
     </div>
   );
 
+  const likesLine = (
+    <p className="text-[15px] font-semibold text-ink-deep">
+      {post.likesCount > 0 ? (
+        `${post.likesCount.toLocaleString()} ${post.likesCount === 1 ? "like" : "likes"}`
+      ) : (
+        <span className="font-normal text-steel">
+          Be the first to like this
+        </span>
+      )}
+    </p>
+  );
+
+  // Caption: username then text, like a photo caption. Tiles already show the text.
+  const caption = !tile && post.content && (
+    <p className="text-[15px] leading-snug text-ink">
+      <Link to={profileHref} className="mr-1.5 font-semibold text-ink-deep">
+        {post.username}
+      </Link>
+      <RichText text={post.content} as="span" />
+    </p>
+  );
+
+  const header = (
+    <div className="flex items-center gap-3 px-3 py-2.5 sm:px-0">
+      <Link to={profileHref} aria-label={`${post.username}'s profile`}>
+        <Avatar src={post.profilePic} name={post.username} size={36} />
+      </Link>
+      <div className="flex min-w-0 flex-1 items-baseline gap-2 text-[15px]">
+        <Link
+          to={profileHref}
+          className="truncate font-semibold text-ink-deep hover:opacity-70"
+        >
+          {post.username}
+        </Link>
+        {!isDetail && (
+          <Link
+            to={postHref}
+            className="shrink-0 text-sm text-stone hover:text-steel"
+            title={fullDate(post.createdAt)}
+          >
+            <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
+          </Link>
+        )}
+      </div>
+      <Menu
+        label="Post options"
+        trigger={<MoreHorizontal size={20} />}
+        items={menuItems}
+      />
+    </div>
+  );
+
+  const lightbox = lightboxOpen && post.imageUrl && (
+    <Lightbox
+      src={post.imageUrl}
+      alt={`Photo by ${post.username}`}
+      onClose={() => setLightboxOpen(false)}
+    />
+  );
+
   if (isDetail) {
     return (
-      <article className="px-4 pt-4">
-        <div className="flex items-center gap-3">
-          <Link to={profileHref}>
-            <Avatar src={post.profilePic} name={post.username} size={48} />
-          </Link>
-          <div className="min-w-0 flex-1">
-            {header}
-            <p className="text-sm text-stone">@{post.username}</p>
-          </div>
-          <Menu
-            label="Post options"
-            trigger={<MoreHorizontal size={20} />}
-            items={menuItems}
-          />
-        </div>
-        <div className="mt-3">{body}</div>
-        <p className="mt-4 text-[15px] text-stone">
-          <time dateTime={post.createdAt}>{postTimestamp(post.createdAt)}</time>
-        </p>
-        {(post.likesCount > 0 || post.commentsCount > 0) && (
-          <p className="mt-3 flex gap-5 border-t border-hairline-soft pt-3 text-[15px] text-steel">
-            <span>
-              <strong className="text-ink-deep">{post.likesCount}</strong>{" "}
-              {post.likesCount === 1 ? "like" : "likes"}
-            </span>
-            <span>
-              <strong className="text-ink-deep">{post.commentsCount}</strong>{" "}
-              {post.commentsCount === 1 ? "comment" : "comments"}
-            </span>
+      <article className="border-b border-hairline-soft sm:px-4 sm:pt-1">
+        {header}
+        {isEditing ? editor : media}
+        <div className="space-y-1.5 px-3 pb-3 pt-1 sm:px-0">
+          {actions}
+          {likesLine}
+          {!isEditing && caption}
+          <p className="pt-1 text-[13px] text-stone">
+            <time dateTime={post.createdAt}>
+              {postTimestamp(post.createdAt)}
+            </time>
           </p>
-        )}
-        <div className="mt-3">{actions}</div>
-        {lightboxOpen && post.imageUrl && (
-          <Lightbox
-            src={post.imageUrl}
-            alt={`Image posted by ${post.username}`}
-            onClose={() => setLightboxOpen(false)}
-          />
-        )}
+        </div>
+        {lightbox}
       </article>
     );
   }
 
   return (
-    <article
-      onClick={onRowClick}
-      className="flex cursor-pointer gap-3 border-b border-hairline-soft px-4 pb-2 pt-3 transition-colors hover:bg-surface-soft/50"
-    >
-      <Link
-        to={profileHref}
-        className="shrink-0"
-        aria-label={`${post.username}'s profile`}
-      >
-        <Avatar src={post.profilePic} name={post.username} size={44} />
-      </Link>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          {header}
-          <div className="-mr-2 -mt-2">
-            <Menu
-              label="Post options"
-              trigger={<MoreHorizontal size={18} />}
-              items={menuItems}
-            />
-          </div>
-        </div>
-        {body}
+    <article className="border-b border-hairline-soft pb-4 sm:mb-3">
+      {header}
+      {isEditing ? editor : media}
+      <div className="space-y-1.5 px-3 pt-1 sm:px-0">
         {actions}
+        {likesLine}
+        {!isEditing && caption}
+        <Link
+          to={postHref}
+          className="block text-[15px] text-stone hover:text-steel"
+        >
+          {post.commentsCount === 0
+            ? "Add a comment…"
+            : post.commentsCount === 1
+              ? "View 1 comment"
+              : `View all ${post.commentsCount} comments`}
+        </Link>
       </div>
-      {lightboxOpen && post.imageUrl && (
-        <Lightbox
-          src={post.imageUrl}
-          alt={`Image posted by ${post.username}`}
-          onClose={() => setLightboxOpen(false)}
-        />
-      )}
+      {lightbox}
     </article>
   );
 }

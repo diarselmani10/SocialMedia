@@ -19,7 +19,7 @@ export function fullDate(iso: string): string {
   return new Date(iso).toLocaleString();
 }
 
-/** "3:45 PM · Nov 28, 2026" — used under a single post. */
+/** "3:45 PM, Nov 28, 2026" — used under a single post. */
 export function postTimestamp(iso: string): string {
   const date = new Date(iso);
   const time = date.toLocaleTimeString(undefined, {
@@ -31,7 +31,7 @@ export function postTimestamp(iso: string): string {
     day: "numeric",
     year: "numeric",
   });
-  return `${time} · ${day}`;
+  return `${time}, ${day}`;
 }
 
 /** "November 2026" — for "Joined …" on profiles. */

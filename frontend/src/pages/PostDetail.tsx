@@ -174,7 +174,6 @@ export default function PostDetail() {
                           >
                             {comment.username}
                           </Link>
-                          <span className="text-stone">·</span>
                           <time
                             dateTime={comment.createdAt}
                             title={fullDate(comment.createdAt)}

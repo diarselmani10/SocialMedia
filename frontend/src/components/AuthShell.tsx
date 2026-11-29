@@ -31,13 +31,13 @@ export default function AuthShell({
           <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:22px_22px]" />
         </div>
 
-        <div className="relative flex items-center gap-2.5 text-lg font-extrabold tracking-tight">
+        <div className="relative flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.03em]">
           <LogoMark />
           SocialMedia
         </div>
 
         <div className="relative my-auto max-w-md">
-          <h2 className="text-5xl font-extrabold leading-[1.05] tracking-tight text-white">
+          <h2 className="font-display text-6xl font-extrabold leading-[0.98] tracking-[-0.035em] text-white">
             Your people,
             <br />
             <span className="bg-gradient-to-r from-[#c4b8ff] to-[#ffb3c2] bg-clip-text text-transparent">
@@ -57,7 +57,7 @@ export default function AuthShell({
                 <div>
                   <div className="text-sm font-bold">maya.lens</div>
                   <div className="text-xs text-white/60">
-                    2m · shared a photo
+                    shared a photo 2m ago
                   </div>
                 </div>
               </div>
@@ -92,7 +92,7 @@ export default function AuthShell({
       {/* Form */}
       <main className="relative flex flex-col px-5 py-8 sm:px-10">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink-deep lg:invisible">
+          <div className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.03em] text-ink-deep lg:invisible">
             <LogoMark />
             SocialMedia
           </div>

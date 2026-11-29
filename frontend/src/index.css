@@ -17,7 +17,7 @@
   --color-accent-soft: #ffe8ed;
 
   /* Surfaces */
-  --color-canvas: #f6f6f9; /* page background */
+  --color-canvas: #ffffff; /* page background: flat, posts sit directly on it */
   --color-surface: #ffffff; /* cards, header */
   --color-surface-soft: #f0f0f5; /* inputs, hovers, comment bubbles */
   --color-surface-strong: #e6e6ee;
@@ -39,6 +39,10 @@
   --color-critical-soft: #fde8e8;
   --color-success: #2f9e6b;
 
+  /* Expressive display face: wordmark, profile names, text-post tiles */
+  --font-display:
+    "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui,
+    sans-serif;
   --font-sans:
     "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
@@ -57,10 +61,10 @@
   --color-accent: #ff6b88;
   --color-accent-soft: #3a1822;
 
-  --color-canvas: #0c0c10;
-  --color-surface: #15151c;
-  --color-surface-soft: #1e1e27;
-  --color-surface-strong: #282833;
+  --color-canvas: #0d0d12;
+  --color-surface: #0d0d12;
+  --color-surface-soft: #1b1b23;
+  --color-surface-strong: #26262f;
 
   --color-ink-deep: #f4f4f8;
   --color-ink: #e6e6ee;
@@ -250,6 +254,17 @@
     opacity: 0;
     transform: translate(-50%, -50%) scale(1.1);
   }
+}
+@keyframes moment-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.animate-moment-progress {
+  animation: moment-progress linear forwards;
 }
 .animate-pop-in {
   animation: pop-in 0.16s ease-out;

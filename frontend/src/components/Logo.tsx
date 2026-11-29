@@ -33,7 +33,7 @@ export default function Logo({ onClick }: { onClick?: () => void }) {
     <Link
       to="/"
       onClick={onClick}
-      className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink-deep"
+      className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.03em] text-ink-deep"
     >
       <LogoMark />
       <span>SocialMedia</span>

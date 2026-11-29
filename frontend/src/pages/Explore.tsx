@@ -2,19 +2,22 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Users } from "lucide-react";
 import Page, { Tabs } from "../components/Page";
 import SearchBox from "../components/SearchBox";
+import ExploreMosaic from "../components/ExploreMosaic";
 import Avatar from "../components/Avatar";
 import FollowButton from "../components/FollowButton";
 import { TrendingList } from "../components/RightSidebar";
 import { useSuggestions } from "../hooks/useSuggestions";
 
 const TABS = [
-  { id: "trending", label: "Trending" },
+  { id: "posts", label: "Posts" },
+  { id: "trending", label: "Hashtags" },
   { id: "people", label: "People" },
 ];
 
 export default function Explore() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") === "people" ? "people" : "trending";
+  const raw = params.get("tab");
+  const tab = raw === "people" || raw === "trending" ? raw : "posts";
   const { data: people = [], isLoading } = useSuggestions();
 
   return (
@@ -30,15 +33,15 @@ export default function Explore() {
             tabs={TABS}
             active={tab}
             onChange={(id) =>
-              setParams(id === "people" ? { tab: "people" } : {}, {
-                replace: true,
-              })
+              setParams(id === "posts" ? {} : { tab: id }, { replace: true })
             }
           />
         </>
       }
     >
-      {tab === "trending" ? (
+      {tab === "posts" ? (
+        <ExploreMosaic />
+      ) : tab === "trending" ? (
         <section className="pt-3">
           <p className="px-5 pb-1 text-sm text-steel">
             Hashtags people are using right now

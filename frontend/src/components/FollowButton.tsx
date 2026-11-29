@@ -6,13 +6,32 @@ export default function FollowButton({
   userId,
   pending,
   compact = false,
+  link = false,
 }: {
   userId: number;
   pending: boolean;
   compact?: boolean;
+  /** Plain text button for dense suggestion lists. */
+  link?: boolean;
 }) {
   const follow = useFollowUser();
   const isSending = follow.isPending && follow.variables === userId;
+
+  if (link)
+    return pending ? (
+      <span className="shrink-0 text-[13px] font-semibold text-stone">
+        Requested
+      </span>
+    ) : (
+      <button
+        type="button"
+        onClick={() => follow.mutate(userId)}
+        disabled={isSending}
+        className="shrink-0 text-[13px] font-semibold text-primary transition hover:text-ink-deep"
+      >
+        Follow
+      </button>
+    );
 
   if (pending)
     return (

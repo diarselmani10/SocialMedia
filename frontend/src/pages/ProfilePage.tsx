@@ -7,18 +7,20 @@ import {
 } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowLeft,
   CalendarDays,
   Camera,
-  ImageOff,
+  Grid3x3,
+  Heart,
   Loader2,
-  Mail,
-  UserPlus,
+  MessageCircle,
+  Rows3,
 } from "lucide-react";
 import api from "../Api";
-import Page, { Tabs } from "../components/Page";
+import TextTile from "../components/TextTile";
+import AccountMenu from "../components/AccountMenu";
 import PostCard from "../components/PostCard";
 import FeedEnd from "../components/FeedEnd";
-import PostSkeleton from "../components/PostSkeleton";
 import Avatar from "../components/Avatar";
 import { gradientFor } from "../utils/gradient";
 import RichText from "../components/RichText";
@@ -32,9 +34,37 @@ import { optimizeCloudinaryUrl } from "../utils/cloudinary";
 import type { UserProfile } from "../types/UserProfile";
 
 const TABS = [
-  { id: "posts", label: "Posts" },
-  { id: "media", label: "Media" },
-];
+  { id: "grid", label: "Grid", icon: Grid3x3 },
+  { id: "list", label: "List", icon: Rows3 },
+] as const;
+
+function Stat({
+  value,
+  label,
+  to,
+}: {
+  value: number;
+  label: string;
+  to?: string;
+}) {
+  const body = (
+    <>
+      <strong className="block text-[17px] font-bold text-ink-deep sm:inline sm:text-base">
+        {value.toLocaleString()}
+      </strong>{" "}
+      <span className="text-[13px] text-steel sm:text-base sm:text-ink">
+        {label}
+      </span>
+    </>
+  );
+  return to ? (
+    <Link to={to} className="text-center hover:opacity-70 sm:text-left">
+      {body}
+    </Link>
+  ) : (
+    <span className="text-center sm:text-left">{body}</span>
+  );
+}
 
 function EditProfileModal({
   profile,
@@ -163,7 +193,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [search, setSearch] = useSearchParams();
-  const tab = search.get("tab") === "media" ? "media" : "posts";
+  const tab = search.get("tab") === "list" ? "list" : "grid";
   const [editing, setEditing] = useState(false);
 
   const {
@@ -176,19 +206,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
     enabled: Number.isFinite(id) && id > 0,
   });
 
-  const posts = usePostList(
-    ["userPosts", id],
-    `/post/user/${id}`,
-    !!profile && tab === "posts",
-  );
-  const media = usePostList(
-    ["userPosts", id, "media"],
-    `/post/user/${id}`,
-    !!profile && tab === "media",
-    {
-      media: true,
-    },
-  );
+  const posts = usePostList(["userPosts", id], `/post/user/${id}`, !!profile);
 
   const follow = useMutation({
     mutationFn: () =>
@@ -200,7 +218,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
       queryClient.invalidateQueries({ queryKey: ["availableFriends"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
-    onError: () => toast("Something went wrong. Try again.", "error"),
+    onError: () => toast("Couldn't update follow. Try again.", "error"),
   });
 
   const message = useMutation({
@@ -212,23 +230,47 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
     },
   });
 
-  if (isLoading)
-    return (
-      <Page title="Profile" back={!own}>
-        <div className="flex justify-center py-16">
-          <Loader2 size={26} className="animate-spin text-primary" />
-        </div>
-      </Page>
-    );
+  const goBack = () =>
+    window.history.state?.idx > 0 ? navigate(-1) : navigate("/");
 
-  if (isError || !profile)
+  // Phone top bar: back (or account menu on your own profile) + username.
+  const topBar = (
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-hairline-soft bg-canvas/90 px-4 backdrop-blur-xl md:hidden">
+      {own ? (
+        <AccountMenu variant="header" />
+      ) : (
+        <button onClick={goBack} className="icon-btn -ml-2" aria-label="Back">
+          <ArrowLeft size={22} />
+        </button>
+      )}
+      <h1 className="truncate text-lg font-bold">
+        {profile?.username ?? "Profile"}
+      </h1>
+    </header>
+  );
+
+  if (isLoading || isError || !profile)
     return (
-      <Page title="Profile" back>
-        <div className="px-6 py-16 text-center">
-          <h2 className="text-xl font-bold">This account doesn't exist</h2>
-          <p className="mt-2 text-steel">Try searching for someone else.</p>
-        </div>
-      </Page>
+      <div className="w-full max-w-[935px]">
+        {topBar}
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <Loader2 size={26} className="animate-spin text-primary" />
+          </div>
+        ) : (
+          <div className="px-6 py-20 text-center">
+            <h2 className="font-display text-2xl font-bold">
+              This account doesn't exist
+            </h2>
+            <p className="mt-2 text-steel">
+              The link may be wrong, or the account was removed.
+            </p>
+            <Link to="/explore?tab=people" className="btn-secondary mt-5">
+              Find people
+            </Link>
+          </div>
+        )}
+      </div>
     );
 
   const followLabel =
@@ -237,179 +279,210 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
       : profile.isFollowing === "pending"
         ? "Requested"
         : "Follow";
-  const active = tab === "posts" ? posts : media;
+
+  const buttons = isOwner ? (
+    <button
+      onClick={() => setEditing(true)}
+      className="btn-ghost btn-compact h-9 flex-1 sm:flex-none"
+    >
+      Edit profile
+    </button>
+  ) : (
+    <>
+      <button
+        onClick={() => follow.mutate()}
+        disabled={follow.isPending}
+        className={`group btn-compact h-9 flex-1 sm:flex-none ${
+          profile.isFollowing
+            ? "btn-ghost hover:border-critical/40 hover:bg-critical-soft hover:text-critical"
+            : "btn-primary"
+        }`}
+      >
+        {profile.isFollowing ? (
+          <>
+            <span className="group-hover:hidden">{followLabel}</span>
+            <span className="hidden group-hover:inline">
+              {profile.isFollowing === "pending"
+                ? "Cancel request"
+                : "Unfollow"}
+            </span>
+          </>
+        ) : (
+          followLabel
+        )}
+      </button>
+      <button
+        onClick={() => message.mutate()}
+        disabled={message.isPending}
+        className="btn-ghost btn-compact h-9 flex-1 sm:flex-none"
+      >
+        Message
+      </button>
+    </>
+  );
 
   return (
-    <Page
-      title={profile.username}
-      subtitle={`${profile.postsCount} ${profile.postsCount === 1 ? "post" : "posts"}`}
-      back={!own}
-    >
-      {/* Cover + avatar */}
-      <div
-        className={`h-32 bg-gradient-to-br sm:h-44 ${gradientFor(profile.username)}`}
-      />
-      <div className="px-4">
-        <div className="flex items-start justify-between">
-          <div className="-mt-14 rounded-full ring-4 ring-surface">
+    <div className="w-full max-w-[935px] lg:pl-8">
+      {topBar}
+
+      {/* Header: avatar beside name, actions and counts */}
+      <section className="px-4 pt-5 sm:px-8 sm:pt-10">
+        <div className="flex items-center gap-6 sm:items-start sm:gap-16 sm:pl-6">
+          <span className="hidden sm:block">
             <Avatar
               src={profile.profilePic}
               name={profile.username}
-              size={112}
+              size={150}
             />
-          </div>
-          <div className="flex gap-2 pt-3">
-            {isOwner ? (
-              <button
-                onClick={() => setEditing(true)}
-                className="btn-ghost btn-compact h-9"
-              >
-                Edit profile
-              </button>
-            ) : (
-              <>
-                <button
-                  onClick={() => message.mutate()}
-                  disabled={message.isPending}
-                  className="icon-btn border border-hairline"
-                  aria-label={`Message ${profile.username}`}
-                  title="Message"
-                >
-                  <Mail size={18} />
-                </button>
-                <button
-                  onClick={() => follow.mutate()}
-                  disabled={follow.isPending}
-                  className={`group btn-compact h-9 ${profile.isFollowing ? "btn-ghost hover:border-critical/40 hover:bg-critical-soft hover:text-critical" : "btn-primary bg-ink-deep text-canvas shadow-none hover:bg-charcoal dark:text-canvas"}`}
-                >
-                  {!profile.isFollowing && <UserPlus size={16} />}
-                  {profile.isFollowing ? (
-                    <>
-                      <span className="group-hover:hidden">{followLabel}</span>
-                      <span className="hidden group-hover:inline">
-                        {profile.isFollowing === "pending"
-                          ? "Cancel"
-                          : "Unfollow"}
-                      </span>
-                    </>
-                  ) : (
-                    followLabel
-                  )}
-                </button>
-              </>
-            )}
+          </span>
+          <span className="sm:hidden">
+            <Avatar
+              src={profile.profilePic}
+              name={profile.username}
+              size={84}
+            />
+          </span>
+
+          <div className="min-w-0 flex-1 sm:pt-2">
+            <div className="hidden flex-wrap items-center gap-3 sm:flex">
+              <h1 className="mr-3 truncate font-display text-[28px] font-bold leading-none tracking-[-0.025em]">
+                {profile.username}
+              </h1>
+              {buttons}
+            </div>
+            <div className="flex justify-around gap-6 sm:mt-6 sm:justify-start sm:gap-10">
+              <Stat
+                value={profile.postsCount}
+                label={profile.postsCount === 1 ? "post" : "posts"}
+              />
+              <Stat
+                value={profile.followersCount}
+                label={profile.followersCount === 1 ? "follower" : "followers"}
+                to={isOwner ? "/followers" : undefined}
+              />
+              <Stat
+                value={profile.followingCount}
+                label="following"
+                to={isOwner ? "/following" : undefined}
+              />
+            </div>
+            <div className="mt-5 hidden sm:block">
+              <ProfileBio profile={profile} isOwner={isOwner} />
+            </div>
           </div>
         </div>
 
-        <h2 className="mt-3 text-2xl font-extrabold leading-tight">
-          {profile.username}
-        </h2>
-        <p className="flex items-center gap-2 text-[15px] text-stone">
-          @{profile.username}
-          {profile.followsYou && !isOwner && (
-            <span className="rounded-md bg-surface-soft px-1.5 py-0.5 text-xs font-semibold text-steel">
-              Follows you
-            </span>
-          )}
-        </p>
-        {profile.bio && (
-          <RichText text={profile.bio} className="mt-3 text-[15px] text-ink" />
-        )}
-        <p className="mt-3 flex items-center gap-1.5 text-[15px] text-stone">
-          <CalendarDays size={17} /> Joined {monthYear(profile.createdAt)}
-        </p>
-        <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-steel">
-          {isOwner ? (
-            <>
-              <Link to="/following" className="hover:underline">
-                <strong className="text-ink-deep">
-                  {profile.followingCount}
-                </strong>{" "}
-                Following
-              </Link>
-              <Link to="/followers" className="hover:underline">
-                <strong className="text-ink-deep">
-                  {profile.followersCount}
-                </strong>{" "}
-                Followers
-              </Link>
-            </>
-          ) : (
-            <>
-              <span>
-                <strong className="text-ink-deep">
-                  {profile.followingCount}
-                </strong>{" "}
-                Following
-              </span>
-              <span>
-                <strong className="text-ink-deep">
-                  {profile.followersCount}
-                </strong>{" "}
-                Followers
-              </span>
-            </>
-          )}
-        </p>
+        {/* Phone: bio and buttons below the avatar row */}
+        <div className="mt-4 sm:hidden">
+          <p className="font-display text-xl font-bold tracking-[-0.02em]">
+            {profile.username}
+          </p>
+          <ProfileBio profile={profile} isOwner={isOwner} />
+          <div className="mt-4 flex gap-2">{buttons}</div>
+        </div>
+      </section>
+
+      {/* Grid / list switch */}
+      <div
+        role="tablist"
+        className="mt-6 flex justify-center gap-14 border-t border-hairline-soft sm:mt-10"
+      >
+        {TABS.map(({ id: tabId, label, icon: Icon }) => {
+          const active = tab === tabId;
+          return (
+            <button
+              key={tabId}
+              role="tab"
+              aria-selected={active}
+              onClick={() =>
+                setSearch(tabId === "list" ? { tab: "list" } : {}, {
+                  replace: true,
+                })
+              }
+              className={`-mt-px flex items-center gap-2 border-t py-3.5 text-sm font-semibold transition ${
+                active
+                  ? "border-ink-deep text-ink-deep"
+                  : "border-transparent text-stone hover:text-steel"
+              }`}
+            >
+              <Icon size={16} strokeWidth={2.2} />
+              {label}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="mt-3 border-b border-hairline-soft">
-        <Tabs
-          tabs={TABS}
-          active={tab}
-          onChange={(t) =>
-            setSearch(t === "media" ? { tab: "media" } : {}, { replace: true })
-          }
-        />
-      </div>
-
-      {active.isLoading ? (
-        <PostSkeleton count={3} />
-      ) : tab === "media" ? (
-        media.posts.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 px-6 py-14 text-center text-steel">
-            <ImageOff size={28} />
-            <p>No photos yet.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-3 gap-0.5">
-            {media.posts.map((p) => (
-              <Link
-                key={p.id}
-                to={`/post/${p.id}`}
-                className="group relative aspect-square overflow-hidden bg-surface-soft"
-              >
-                <img
-                  src={optimizeCloudinaryUrl(p.imageUrl!, 400, 400)}
-                  alt={
-                    p.content
-                      ? p.content.slice(0, 80)
-                      : `Photo by ${p.username}`
-                  }
-                  loading="lazy"
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                />
-              </Link>
-            ))}
-          </div>
-        )
+      {posts.isLoading ? (
+        <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div
+              key={i}
+              className="aspect-square animate-pulse bg-surface-soft"
+            />
+          ))}
+        </div>
       ) : posts.posts.length === 0 ? (
-        <p className="px-6 py-14 text-center text-steel">
-          {isOwner
-            ? "You haven't posted yet. Share something!"
-            : `@${profile.username} hasn't posted yet.`}
-        </p>
+        <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink-deep text-ink-deep">
+            <Camera size={30} strokeWidth={1.6} />
+          </span>
+          <h2 className="font-display text-2xl font-bold">
+            {isOwner ? "Share your first post" : "No posts yet"}
+          </h2>
+          <p className="max-w-xs text-[15px] text-steel">
+            {isOwner
+              ? "Photos and posts you share will show up on your profile."
+              : `When ${profile.username} posts, you'll see it here.`}
+          </p>
+        </div>
+      ) : tab === "grid" ? (
+        <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
+          {posts.posts.map((p) => (
+            <Link
+              key={p.id}
+              to={`/post/${p.id}`}
+              className="group relative block aspect-square overflow-hidden bg-surface-soft"
+              aria-label={`Post: ${p.content.slice(0, 60) || "photo"}`}
+            >
+              {p.imageUrl ? (
+                <img
+                  src={optimizeCloudinaryUrl(p.imageUrl, 500, 500)}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <TextTile post={p} interactive={false} />
+              )}
+              {/* Counts on hover, desktop */}
+              <span className="absolute inset-0 hidden items-center justify-center gap-6 bg-black/35 text-[15px] font-bold text-white group-hover:flex">
+                <span className="flex items-center gap-1.5">
+                  <Heart size={20} className="fill-white" /> {p.likesCount}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <MessageCircle
+                    size={20}
+                    className="-scale-x-100 fill-white"
+                  />{" "}
+                  {p.commentsCount}
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
       ) : (
-        posts.posts.map((p) => (
-          <PostCard key={p.id} post={p} currentUserId={user?.userId} />
-        ))
+        <div className="mx-auto max-w-[470px] pt-2">
+          {posts.posts.map((p) => (
+            <PostCard key={p.id} post={p} currentUserId={user?.userId} />
+          ))}
+        </div>
       )}
 
       <FeedEnd
-        hasNextPage={!!active.hasNextPage}
-        isFetchingNextPage={active.isFetchingNextPage}
-        fetchNextPage={() => active.fetchNextPage()}
-        isEmpty={active.posts.length === 0}
+        hasNextPage={!!posts.hasNextPage}
+        isFetchingNextPage={posts.isFetchingNextPage}
+        fetchNextPage={() => posts.fetchNextPage()}
+        isEmpty={posts.posts.length === 0}
       />
 
       {isOwner && editing && (
@@ -419,6 +492,34 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
           onClose={() => setEditing(false)}
         />
       )}
-    </Page>
+    </div>
+  );
+}
+
+function ProfileBio({
+  profile,
+  isOwner,
+}: {
+  profile: UserProfile;
+  isOwner: boolean;
+}) {
+  return (
+    <div className="space-y-1.5 text-[15px] leading-snug">
+      {profile.followsYou && !isOwner && (
+        <p className="inline-block rounded-md bg-surface-soft px-1.5 py-0.5 text-xs font-semibold text-steel">
+          Follows you
+        </p>
+      )}
+      {profile.bio ? (
+        <RichText text={profile.bio} className="text-ink" />
+      ) : (
+        isOwner && (
+          <p className="text-stone">Add a bio so people know who you are.</p>
+        )
+      )}
+      <p className="flex items-center gap-1.5 text-sm text-stone">
+        <CalendarDays size={15} /> Joined {monthYear(profile.createdAt)}
+      </p>
+    </div>
   );
 }
