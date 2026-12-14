@@ -26,6 +26,7 @@ import Avatar from "./Avatar";
 import RichText from "./RichText";
 import Menu, { type MenuItem } from "./Menu";
 import Lightbox from "./Lightbox";
+import { apiErrorMessage } from "../utils/apiError";
 
 interface PostCardProps {
   post: Post;
@@ -93,11 +94,11 @@ export default function PostCard({
       );
       return { snapshots };
     },
-    onError: (_err, _like, context) => {
+    onError: (err, _like, context) => {
       context?.snapshots.forEach(([key, data]) =>
         queryClient.setQueryData(key, data),
       );
-      toast("Couldn't update your like", "error");
+      toast(apiErrorMessage(err, "Couldn't update your like"), "error");
     },
   });
 

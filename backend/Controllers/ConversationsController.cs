@@ -1,9 +1,11 @@
-﻿using backend.DTOs;
+using backend.DTOs;
 using backend.Helpers;
 using backend.Hubs;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using backend.Security;
 
 namespace backend.Controllers
 {
@@ -20,6 +22,7 @@ namespace backend.Controllers
         }
 
         [HttpPost("{userId2}")]
+        [EnableRateLimiting(RateLimitPolicies.Messaging)]
         public async Task<IActionResult> StartConversation(int userId2)
         {
             int? userId = User.GetCurrentUserId();
@@ -55,6 +58,7 @@ namespace backend.Controllers
         }
 
         [HttpPost("{conversationId}/messages")]
+        [EnableRateLimiting(RateLimitPolicies.Messaging)]
         public async Task<IActionResult> SendMessage(int conversationId, [FromBody] SendMessageDto dto)
         {
             int? userId = User.GetCurrentUserId();

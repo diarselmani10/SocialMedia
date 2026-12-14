@@ -6,6 +6,8 @@ using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using backend.Security;
 
 namespace backend.Controllers
 {
@@ -22,6 +24,7 @@ namespace backend.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting(RateLimitPolicies.Posting)]
         public async Task<IActionResult> CreatePost([FromBody] PostDto dto)
         {
             int? userId = User.GetCurrentUserId();
@@ -140,6 +143,7 @@ namespace backend.Controllers
         };
 
         [HttpPost("upload")]
+        [EnableRateLimiting(RateLimitPolicies.Posting)]
         [RequestSizeLimit(MaxUploadBytes + 64 * 1024)] // small allowance for multipart overhead
         public async Task<IActionResult> UploadImage(IFormFile file, [FromServices] Cloudinary cloudinary)
         {

@@ -1,8 +1,10 @@
-﻿using backend.DTOs;
+using backend.DTOs;
 using backend.Helpers;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using backend.Security;
 using backend.Interfaces;
 
 
@@ -33,6 +35,7 @@ namespace backend.Controllers
         }
 
         [HttpPost("{postId}")]
+        [EnableRateLimiting(RateLimitPolicies.Posting)]
         public async Task<IActionResult> AddCommentToPost(int postId, [FromBody] CommentDto dto)
         {
             int? userId = User.GetCurrentUserId();
