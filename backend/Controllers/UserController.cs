@@ -3,6 +3,8 @@ using backend.Helpers;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using backend.Security;
 
 namespace backend.Controllers
 {
@@ -16,15 +18,6 @@ namespace backend.Controllers
         public UserController(IUserService userService)
         {
             _userService = userService;
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetAllUsers()
-        {
-            int? userId = User.GetCurrentUserId();
-            if (userId == null) return Unauthorized();
-
-            return Ok(await _userService.GetAllUsersAsync(userId.Value));
         }
 
         [HttpGet("search")]
@@ -64,10 +57,40 @@ namespace backend.Controllers
             int? userId = User.GetCurrentUserId();
             if (userId == null) return Unauthorized();
 
-            var result = await _userService.UpdateProfileAsync(userId.Value, dto);
-            if (result == null) return Unauthorized();
+            var (result, user) = await _userService.UpdateProfileAsync(userId.Value, dto);
+            return result switch
+            {
+                UpdateProfileResult.Success => Ok(user),
+                UpdateProfileResult.ImageNotAllowed => BadRequest(new { error = "Use the photo button to upload a picture; links to other websites aren't allowed." }),
+                _ => Unauthorized()
+            };
+        }
 
-            return Ok(result);
+        [HttpPost("{id:int}/block")]
+        [EnableRateLimiting(RateLimitPolicies.Social)]
+        public async Task<IActionResult> Block(int id)
+        {
+            int? userId = User.GetCurrentUserId();
+            if (userId == null) return Unauthorized();
+
+            return await _userService.BlockAsync(userId.Value, id) switch
+            {
+                BlockResult.Success => Ok(new { message = "Blocked" }),
+                BlockResult.CannotBlockSelf => BadRequest(new { error = "You can't block yourself." }),
+                _ => NotFound(new { error = "That account doesn't exist." })
+            };
+        }
+
+        [HttpDelete("{id:int}/block")]
+        [EnableRateLimiting(RateLimitPolicies.Social)]
+        public async Task<IActionResult> Unblock(int id)
+        {
+            int? userId = User.GetCurrentUserId();
+            if (userId == null) return Unauthorized();
+
+            return await _userService.UnblockAsync(userId.Value, id)
+                ? Ok(new { message = "Unblocked" })
+                : NotFound(new { error = "You haven't blocked this account." });
         }
     }
 }

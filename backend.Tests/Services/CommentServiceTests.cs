@@ -61,6 +61,7 @@ namespace backend.Tests.Services
             using var context = CreateContext();
             var post = new Post { Id = 1, UserId = 1, Content = "Test Post", CreatedAt = DateTime.UtcNow };
             var user = new User { Id = 2, Username = "testuser", CreatedAt = DateTime.UtcNow };
+            context.Users.Add(new User { Id = 1, Username = "author", CreatedAt = DateTime.UtcNow });
             context.Posts.Add(post);
             context.Users.Add(user);
             await context.SaveChangesAsync();

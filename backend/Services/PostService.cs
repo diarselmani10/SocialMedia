@@ -136,14 +136,15 @@ namespace backend.Services
         /// <summary>Everyone's posts, newest first (the "Discover" tab).</summary>
         public async Task<List<PostResponseDto>> GetExploreAsync(int currentUserId, int? beforeId = null, int limit = DefaultPageSize)
         {
-            return await PageAsync(_context.Posts.AsNoTracking(), currentUserId, beforeId, limit);
+            return await PageAsync(_context.Posts.AsNoTracking().VisibleTo(_context, currentUserId), currentUserId, beforeId, limit);
         }
 
         public async Task<List<PostResponseDto>> GetPostsByUserAsync(int profileUserId, int currentUserId, int? beforeId = null, int limit = DefaultPageSize, bool mediaOnly = false)
         {
             var query = _context.Posts
                 .AsNoTracking()
-                .Where(p => p.UserId == profileUserId);
+                .Where(p => p.UserId == profileUserId)
+                .VisibleTo(_context, currentUserId);
 
             if (mediaOnly)
                 query = query.Where(p => p.ImageUrl != null && p.ImageUrl != "");
@@ -156,6 +157,7 @@ namespace backend.Services
             return await _context.Posts
                 .AsNoTracking()
                 .Where(p => p.Id == postId)
+                .VisibleTo(_context, currentUserId)
                 .Select(ToDetailDto(currentUserId))
                 .FirstOrDefaultAsync();
         }
@@ -174,6 +176,7 @@ namespace backend.Services
             var needle = "#" + normalized.ToLowerInvariant();
             var candidates = _context.Posts
                 .AsNoTracking()
+                .VisibleTo(_context, currentUserId)
                 .Where(p => p.Content.ToLower().Contains(needle));
 
             (int Id, DateTime CreatedAt)? cursor = null;
@@ -230,7 +233,7 @@ namespace backend.Services
 
             var recent = await _context.Posts
                 .AsNoTracking()
-                .Where(p => p.Content.Contains("#"))
+                .Where(p => p.Content.Contains("#") && !p.User.IsPrivate)
                 .OrderByDescending(p => p.CreatedAt)
                 .Take(500)
                 .Select(p => new { p.UserId, p.Content, p.CreatedAt })

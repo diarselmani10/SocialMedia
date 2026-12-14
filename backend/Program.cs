@@ -69,6 +69,10 @@ builder.Services.AddAuthorization();
 builder.Services.Configure<RateLimitSettings>(builder.Configuration.GetSection(RateLimitSettings.Section));
 var limits = builder.Configuration.GetSection(RateLimitSettings.Section).Get<RateLimitSettings>() ?? new RateLimitSettings();
 builder.Services.AddSingleton<ILoginThrottle, LoginThrottle>();
+builder.Services.AddSingleton<IImageUrlPolicy, ImageUrlPolicy>();
+
+// Don't announce the server software in every response.
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 // Behind Vercel and Render the socket address is a proxy's, so use the visitor's
 // address from X-Forwarded-For. It can be faked, which is why sign-ups also have a
@@ -194,6 +198,26 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     context.Response.StatusCode = StatusCodes.Status500InternalServerError;
     await context.Response.WriteAsJsonAsync(new { error = "Something went wrong on the server. Please try again." });
 }));
+
+// Security headers on every API response (set when the response starts, so error
+// responses get them too). The API only returns JSON, so it can forbid everything else.
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        var h = context.Response.Headers;
+        h["X-Content-Type-Options"] = "nosniff";
+        h["X-Frame-Options"] = "DENY";
+        h["Referrer-Policy"] = "no-referrer";
+        if (!app.Environment.IsDevelopment())
+        {
+            h["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+            h["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+        }
+        return Task.CompletedTask;
+    });
+    await next();
+});
 
 app.UseSerilogRequestLogging();
 

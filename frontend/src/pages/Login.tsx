@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import api from "../Api";
 import { useAuth } from "../context/useAuth";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import { LoginSchema } from "../schemas/login";
 import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
@@ -33,7 +33,12 @@ declare global {
 }
 
 export default function Login() {
-  const [email, setEmail] = useState("");
+  const location = useLocation();
+  // Set when coming from the sign-up form.
+  const registeredEmail = (
+    location.state as { registeredEmail?: string } | null
+  )?.registeredEmail;
+  const [email, setEmail] = useState(registeredEmail ?? "");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const { login } = useAuth();
@@ -161,6 +166,16 @@ export default function Login() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {registeredEmail && !isError && (
+          <p
+            role="status"
+            className="rounded-xl bg-primary-soft px-3.5 py-2.5 text-sm text-ink"
+          >
+            <strong className="font-semibold">You're signed up.</strong> Log in
+            to continue. If you already had an account with this email, log in
+            with that account's password.
+          </p>
+        )}
         {isError && (
           <p role="alert" className="alert-error">
             <AlertCircle size={18} className="mt-px shrink-0" />

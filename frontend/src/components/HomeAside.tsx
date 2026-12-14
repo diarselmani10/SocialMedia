@@ -66,6 +66,7 @@ export default function HomeAside() {
                   <FollowButton
                     userId={person.id}
                     pending={!!person.isPending}
+                    followed={!!person.followedNow}
                     link
                   />
                 </li>

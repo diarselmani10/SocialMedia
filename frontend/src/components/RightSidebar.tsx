@@ -112,6 +112,7 @@ export default function RightSidebar({
                   <FollowButton
                     userId={person.id}
                     pending={!!person.isPending}
+                    followed={!!person.followedNow}
                     compact
                   />
                 </li>

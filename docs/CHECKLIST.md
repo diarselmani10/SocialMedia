@@ -29,6 +29,9 @@ Status: phases 1–9 are built. An independent QA run on 2026-11-29 ([QA-REPORT.
   Done when: starting without `Jwt__Key` fails with a message saying why.
 - [x] **Password guessing:** after 5 wrong passwords an account is locked for 15 minutes, from any address. A visitor gets at most 20 login attempts a minute.
 - [x] **Flooding:** per user, at most 10 posts/comments/uploads, 30 messages and 60 likes/follows a minute. Sign-ups: 10 an hour per visitor and 100 an hour in total. Refusals return 429 with a "Try again in …" message, which the app shows. Limits can be changed with `RateLimits__*` settings.
+- [x] **Accounts:** sign-up with an email that already has an account gets the same reply as a new account; logins take the same time whether or not the email exists; common passwords and passwords containing the username or email are rejected.
+- [x] **Images:** post images and profile photos must come from the app's own Cloudinary account (`Images__AllowedPrefixes__0` adds more for testing).
+- [x] **Hardening:** refresh cookie is `SameSite=Lax`; API and website send security headers and the app can't be framed; the server name is hidden; following or messaging a missing user returns 404, messaging yourself 400; there's no "list every user" endpoint.
 
 Phase checks: `dotnet test`; log in, reload, then check `localStorage` in DevTools.
 
@@ -64,7 +67,9 @@ Phase checks: with more than 20 posts, scroll to the bottom and confirm the next
 
 ## Phase 5: Social graph
 
-- [x] **Follow** sends a request; the button changes to "Requested".
+- [x] **Public and private accounts:** a switch in Edit profile. Private accounts' posts (profile, post pages, Discover, hashtags, likes, comments) are only visible to approved followers; trending counts only public posts. Accounts start public.
+- [x] **Follow:** instant for a public account ("Following", and a "started following you" notification); a request for a private one ("Requested"). Going public approves waiting requests.
+- [x] **Block:** from a profile's "…" menu. Removes follows both ways; neither person can message, follow or see the other's posts; the blocked person sees the blocker's profile as not existing; both disappear from each other's search and suggestions. Unblock from the profile.
 - [x] **Accept or decline** requests from Notifications → Requests.
 - [x] **Unfollow**, **cancel a request**, and **remove a follower** all work.
 - [x] **"Follows you"** badge appears on profiles and in suggestions.
@@ -117,7 +122,7 @@ Known gaps; not bugs in what's listed above.
 - [ ] No link previews.
 - [ ] Feeds don't update live; new posts appear after a refresh.
 - [ ] Display font (Bricolage Grotesque) hasn't been checked on the live site.
-- [ ] Medium and low items from the 2026-12-14 security test (details in the private report, kept out of this repository), including two product decisions: whether posts are private to approved followers, and who can message whom.
+- [ ] Sign-up hides whether an email is registered, but a complete fix needs an email service (to tell the owner "someone tried to sign up with your address" and to offer password resets).
 - [ ] Messages has no unread badge in the navigation.
 - [ ] A message that arrives while its conversation is open still counts as unread in the list afterwards.
 - [ ] Upload success, Google sign-in and live-site checks (QA cases D-01 to D-04) haven't been run; they need Cloudinary keys and live access.
@@ -126,6 +131,7 @@ Known gaps; not bugs in what's listed above.
 
 | Date | Commit tested | Result | Follow-up |
 |---|---|---|---|
+| 2026-12-14 | security test on `815b83c` | 1 critical (if misconfigured), 1 high, 4 medium, 6 low | All fixed except the email-service part of sign-up privacy; private accounts and blocking added. |
 | 2026-11-29 | `e41ac39` | 67 pass, 2 fail, 5 blocked, plus 1 extra finding | Fixed: L-02 (moments missing friends), C-02 (no comment count on post page), X-01 (tokens valid ~20 min). Also fixed from observations: 7-second wait on "not found" pages, missing focus ring on the post box, upload type check relying on Cloudinary. |
 
 ## Template for new work

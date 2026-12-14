@@ -29,9 +29,12 @@ namespace backend.Controllers
             var result = await _followService.SendFollowRequestAsync(userId.Value, targetUserId);
             return result switch
             {
-                SendFollowResult.CannotFollowSelf => BadRequest("You cannot follow yourself"),
-                SendFollowResult.AlreadySent => BadRequest("Follow request already sent"),
-                SendFollowResult.Success => Ok(new { message = "Follow request sent" }),
+                SendFollowResult.CannotFollowSelf => BadRequest(new { error = "You can't follow yourself." }),
+                SendFollowResult.AlreadySent => BadRequest(new { error = "You already follow or asked to follow this person." }),
+                SendFollowResult.UserNotFound => NotFound(new { error = "That account doesn't exist." }),
+                SendFollowResult.Blocked => StatusCode(StatusCodes.Status403Forbidden, new { error = "You can't follow this account." }),
+                SendFollowResult.Followed => Ok(new { status = "following", message = "You're following them now" }),
+                SendFollowResult.Success => Ok(new { status = "requested", message = "Follow request sent" }),
                 _ => StatusCode(500)
             };
         }

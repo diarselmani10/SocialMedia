@@ -20,20 +20,39 @@ namespace backend.Services
         {
             if (userId == targetUserId) return SendFollowResult.CannotFollowSelf;
 
+            var target = await _context.Users.FindAsync(targetUserId);
+            if (target == null) return SendFollowResult.UserNotFound;
+            if (await _context.IsBlockedEitherWayAsync(userId, targetUserId)) return SendFollowResult.Blocked;
+
             var existing = await _context.Follows
                 .FirstOrDefaultAsync(f => f.FollowerId == userId && f.FollowingId == targetUserId);
             if (existing != null) return SendFollowResult.AlreadySent;
 
+            // Public accounts: following is instant. Private accounts: the owner approves.
+            var instant = !target.IsPrivate;
             _context.Follows.Add(new Follow
             {
                 FollowerId = userId,
                 FollowingId = targetUserId,
-                Status = FollowStatus.Pending,
+                Status = instant ? FollowStatus.Accepted : FollowStatus.Pending,
                 CreatedAt = DateTime.UtcNow
             });
 
+            if (instant)
+            {
+                var follower = await _context.Users.FindAsync(userId);
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = targetUserId,
+                    ActorId = userId,
+                    Type = "follow",
+                    Message = $"{follower?.Username} started following you.",
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
             await _context.SaveChangesAsync();
-            return SendFollowResult.Success;
+            return instant ? SendFollowResult.Followed : SendFollowResult.Success;
         }
 
         public async Task<AcceptFollowResult> AcceptFollowRequestAsync(int userId, int followerId)
@@ -130,7 +149,9 @@ namespace backend.Services
             return await _context.Users
                 .AsNoTracking()
                 .Where(u => u.Id != userId &&
-                            !_context.Follows.Any(f => f.FollowerId == userId && f.FollowingId == u.Id))
+                            !_context.Follows.Any(f => f.FollowerId == userId && f.FollowingId == u.Id) &&
+                            !_context.Blocks.Any(b => (b.BlockerId == userId && b.BlockedId == u.Id) ||
+                                                      (b.BlockerId == u.Id && b.BlockedId == userId)))
                 .Select(u => new AvailableFriendDto
                 {
                     Id = u.Id,

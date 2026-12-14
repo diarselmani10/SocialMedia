@@ -16,10 +16,12 @@ namespace backend.Services
             _context = context;
         }
 
-        public async Task<List<CommentResponseDto>?> GetCommentsForPostAsync(int postId)
+        public async Task<List<CommentResponseDto>?> GetCommentsForPostAsync(int postId, int? viewerId = null)
         {
             var post = await _context.Posts.FindAsync(postId);
             if (post == null) return null;
+            // Private or blocked posts look like they don't exist.
+            if (viewerId is int viewer && !await _context.CanSeePostAsync(postId, viewer)) return null;
 
             return await _context.Comments
                 .AsNoTracking()
@@ -41,6 +43,7 @@ namespace backend.Services
         {
             var post = await _context.Posts.FindAsync(postId);
             if (post == null) return null;
+            if (!await _context.CanSeePostAsync(postId, userId)) return null;
 
             var user = await _context.Users.FindAsync(userId);
             if (user == null) return null;

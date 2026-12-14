@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace backend.Models
 {
@@ -11,6 +11,8 @@ namespace backend.Models
         public string? ProfilePic { get; set; }
         public string? Bio { get; set; }
         public string? GoogleId { get; set; }
+        /// <summary>Private: only approved followers see posts. Public: anyone can, and follows are instant.</summary>
+        public bool IsPrivate { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public ICollection<Post> Posts { get; set; } = new List<Post>();

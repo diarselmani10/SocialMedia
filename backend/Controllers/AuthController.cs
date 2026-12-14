@@ -22,8 +22,9 @@ namespace backend.Controllers
         public async Task<IActionResult> Register([FromBody] RegisterDto dto)
         {
             var result = await _authService.RegisterAsync(dto);
-            if (result == RegisterResult.UserAlreadyExists)
-                return BadRequest(new { error = "Username or Email is already in use." });
+            if (result == RegisterResult.UsernameTaken)
+                return BadRequest(new { error = "That username is taken. Try another one." });
+            // Success and "email already registered" get the same reply on purpose.
 
             return Ok("User registered successfully.");
         }
@@ -78,7 +79,7 @@ namespace backend.Controllers
             {
                 HttpOnly = true,
                 Secure = true,
-                SameSite = SameSiteMode.None,
+                SameSite = SameSiteMode.Lax, // the API is same-site via the Vercel proxy; Lax stops other sites sending it
                 Expires = expiresAt
             });
         }

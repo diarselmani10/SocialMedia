@@ -19,6 +19,7 @@ namespace backend.Services
         {
             var post = await _context.Posts.FindAsync(postId);
             if (post == null) return LikeResult.PostNotFound;
+            if (!await _context.CanSeePostAsync(postId, userId)) return LikeResult.PostNotFound;
 
             var existingLike = await _context.Likes
                 .FirstOrDefaultAsync(l => l.UserId == userId && l.PostId == postId);

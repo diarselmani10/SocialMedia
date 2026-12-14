@@ -45,6 +45,14 @@ namespace backend.Tests.Validation
 
         [Fact]
         public void RegisterDto_Valid_IsValid()
-            => Assert.Empty(Validate(new RegisterDto { Username = "diar_10", Email = "a@b.com", Password = "Password123" }));
+            => Assert.Empty(Validate(new RegisterDto { Username = "diar_10", Email = "a@b.com", Password = "Sunny-Harbor-42" }));
+
+        [Theory]
+        [InlineData("diar_10", "a@b.com", "Password123")]       // common password
+        [InlineData("diar_10", "a@b.com", "aaaaaaaa")]          // one character
+        [InlineData("diar_10", "a@b.com", "my-diar_10-pass")]   // contains the username
+        [InlineData("diar_10", "selmani@b.com", "xSelmani-2026")] // contains the email name
+        public void RegisterDto_WeakPassword_IsInvalid(string username, string email, string password)
+            => Assert.NotEmpty(Validate(new RegisterDto { Username = username, Email = email, Password = password }));
     }
 }

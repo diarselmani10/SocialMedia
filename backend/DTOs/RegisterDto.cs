@@ -1,8 +1,9 @@
 using System.ComponentModel.DataAnnotations;
+using backend.Security;
 
 namespace backend.DTOs
 {
-    public class RegisterDto
+    public class RegisterDto : IValidatableObject
     {
         [Required]
         [MinLength(3, ErrorMessage = "Username must be at least 3 characters")]
@@ -20,5 +21,11 @@ namespace backend.DTOs
         [MinLength(8, ErrorMessage = "Password must be at least 8 characters")]
         [MaxLength(128, ErrorMessage = "Password must be at most 128 characters")]
         public string Password { get; set; } = string.Empty;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (PasswordRules.Problem(Password, Username, Email) is { } problem)
+                yield return new ValidationResult(problem, new[] { nameof(Password) });
+        }
     }
 }

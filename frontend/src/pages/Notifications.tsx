@@ -26,6 +26,11 @@ const TYPE_STYLE: Record<
     className: "fill-primary/15 text-primary",
     verb: "commented on your post",
   },
+  follow: {
+    icon: UserPlus,
+    className: "text-primary",
+    verb: "started following you",
+  },
   follow_accepted: {
     icon: UserCheck,
     className: "text-success",

@@ -25,10 +25,13 @@ namespace backend.Controllers
 
         [HttpPost]
         [EnableRateLimiting(RateLimitPolicies.Posting)]
-        public async Task<IActionResult> CreatePost([FromBody] PostDto dto)
+        public async Task<IActionResult> CreatePost([FromBody] PostDto dto, [FromServices] IImageUrlPolicy images)
         {
             int? userId = User.GetCurrentUserId();
             if (userId == null) return Unauthorized("Invalid user ID in token");
+
+            if (!images.IsAllowed(dto.ImageUrl))
+                return BadRequest("Use the photo button to add a picture; links to other websites aren't allowed.");
 
             var result = await _postService.CreatePostAsync(userId.Value, dto);
             if (result == null) return Unauthorized("User not found");

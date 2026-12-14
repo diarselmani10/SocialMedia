@@ -44,6 +44,7 @@ export default function SuggestionsCarousel() {
             <FollowButton
               userId={person.id}
               pending={!!person.isPending}
+              followed={!!person.followedNow}
               compact
             />
           </div>
