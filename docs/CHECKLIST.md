@@ -113,6 +113,29 @@ Phase checks: with more than 20 posts, scroll to the bottom and confirm the next
 
 ---
 
+## Phase 10: Password reset and account emails
+
+Design: [design/password-reset.md](design/password-reset.md). **Not built yet.**
+
+- [ ] **Email sending:** `IEmailSender` with Brevo (production) and a log-only sender (local, the default).
+  Done when: with `Email__Provider=log`, a reset email and its link appear in the server log; with `brevo` and a valid key, a real email arrives.
+- [ ] **Reset tokens:** `PasswordResetTokens` table; only the SHA-256 hash is stored; 30-minute expiry; single use; a new request cancels older links.
+  Done when: tests show an expired, used or replaced token is refused.
+- [ ] **Forgot password:** "Forgot password?" on the login page; `POST /api/auth/forgot-password` always gives the same reply and takes about the same time.
+  Done when: a registered and an unknown email get identical replies, and only the registered one gets an email.
+- [ ] **Reset page:** `/reset-password` with new password and confirmation, the sign-up password rules, and the token removed from the address bar.
+  Done when: a valid link changes the password and the new one logs in; the old one doesn't.
+- [ ] **After a reset:** all sessions are logged out, the account lock is cleared, and a "your password was changed" email is sent.
+  Done when: a refresh token from before the reset is refused.
+- [ ] **Google accounts:** a reset request explains that they sign in with Google and offers to set a password.
+- [ ] **Sign-up notice:** sign-up with an existing email emails the owner; the person signing up still sees "You're signed up".
+- [ ] **Rate limits:** 5 reset requests an hour per visitor; 3 reset emails an hour per account.
+  Done when: the 4th request for one account sends no email but still gets the normal reply.
+- [ ] **Link safety:** links use `App__PublicUrl`, not the request's Host header; tokens never appear in Production logs.
+- [ ] **Tests:** unit tests for tokens, expiry, single use, same reply, logout everywhere and rate limits. QA cases PR-01 to PR-08 pass.
+
+Phase checks: `dotnet test`; locally, request a reset, copy the link from the server log, and complete it in the browser.
+
 ## Open issues
 
 Known gaps; not bugs in what's listed above.

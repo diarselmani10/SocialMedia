@@ -209,6 +209,21 @@ Run these with the backend restarted **without** the `RateLimits__` overrides fr
 | M-01 | As alex, start a chat with maya and send a message | Appears immediately; as maya (second browser), it arrives live with an unread count |
 | M-02 | Send an empty message | Not sent |
 
+### Password reset (Phase 10, once built)
+
+Locally, emails aren't sent: each one, with its link, is written to the backend's log.
+
+| ID | Steps | Expected |
+|---|---|---|
+| PR-01 | Login → "Forgot password?" → enter `maya@demo.dev`, then `nobody@x.dev` | Both show the same message; only maya's email appears in the log |
+| PR-02 | Open maya's link, set a new password, then log in with the old and the new one | Old password refused; new one works |
+| PR-03 | Open the same link again | "This link has expired or was already used" |
+| PR-04 | Request two links, use the first | The first is refused (a newer one replaced it); the second works |
+| PR-05 | Log in as maya in browser A; reset her password in browser B; then use browser A | Browser A is logged out on its next request |
+| PR-06 | Request a reset 4 times in a row for one account | The 4th gets the normal reply but no email is logged |
+| PR-07 | After a reset, check the reset page's address bar and the server log | No token in the address bar; no token in the log when running in Production mode |
+| PR-08 | Sign up with `alex@demo.dev` | "You're signed up" as usual; the log shows an email to alex about the attempt |
+
 ### Production-only checks
 
 Run against the live site after a deploy. Mark **Blocked** if there's no access.
