@@ -3,6 +3,7 @@ using backend.Data;
 using backend.DTOs;
 using backend.Interfaces;
 using backend.Models;
+using backend.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services
@@ -13,11 +14,14 @@ namespace backend.Services
         private readonly ITokenService _tokenService;
         private readonly ILogger<AuthService> _logger;
 
-        public AuthService(AppDbContext context, ITokenService tokenService, ILogger<AuthService> logger)
+        private readonly ILoginThrottle? _throttle;
+
+        public AuthService(AppDbContext context, ITokenService tokenService, ILogger<AuthService> logger, ILoginThrottle? throttle = null)
         {
             _context = context;
             _tokenService = tokenService;
             _logger = logger;
+            _throttle = throttle;
         }
 
         public async Task<RegisterResult> RegisterAsync(RegisterDto dto)
@@ -48,12 +52,23 @@ namespace backend.Services
 
         public async Task<LoginResult> LoginAsync(LoginDto dto)
         {
+            // Too many wrong passwords for this account: refuse without checking.
+            var lockedFor = _throttle?.LockedFor(dto.Email);
+            if (lockedFor != null)
+            {
+                _logger.LogWarning("Login refused: account locked after repeated failures");
+                return new LoginResult { Success = false, LockedFor = lockedFor };
+            }
+
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.Email.ToLower());
             if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
             {
+                _throttle?.RecordFailure(dto.Email);
                 _logger.LogWarning("Failed login attempt for {Email}", dto.Email);
                 return new LoginResult { Success = false };
             }
+
+            _throttle?.Reset(dto.Email);
 
             _logger.LogInformation("User {UserId} logged in successfully", user.Id);
             return await IssueTokensAsync(user);

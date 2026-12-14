@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Loader2, X } from "lucide-react";
-import axios from "axios";
 import api from "../Api";
 import Avatar from "./Avatar";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { useToast } from "../context/ToastContext";
 import type { Post } from "../types/Home";
 import type { PostPages } from "../hooks/usePostList";
+import { apiErrorMessage } from "../utils/apiError";
 
 const MAX_LENGTH = 2000;
 
@@ -146,16 +146,11 @@ export default function Composer({
       toast("Your post is live");
       onPosted?.();
     },
-    onError: (error) => {
-      // A 400 carries a specific reason (e.g. "That file isn't a valid … image").
-      const reason =
-        axios.isAxiosError(error) &&
-        error.response?.status === 400 &&
-        typeof error.response.data === "string"
-          ? error.response.data
-          : "Couldn't publish your post. Please try again.";
-      toast(reason, "error");
-    },
+    onError: (error) =>
+      toast(
+        apiErrorMessage(error, "Couldn't publish your post. Please try again."),
+        "error",
+      ),
   });
 
   const trimmed = content.trim();

@@ -19,6 +19,7 @@ import {
 } from "../hooks/usePostList";
 import { fullDate, timeAgo } from "../utils/timeAgo";
 import type { Comment, Post } from "../types/Home";
+import { apiErrorMessage } from "../utils/apiError";
 
 export default function PostDetail() {
   const { id } = useParams<{ id: string }>();
@@ -69,7 +70,8 @@ export default function PostDetail() {
       bumpCount(1);
       setReply("");
     },
-    onError: () => toast("Couldn't post your reply", "error"),
+    onError: (error) =>
+      toast(apiErrorMessage(error, "Couldn't post your reply"), "error"),
   });
 
   const deleteComment = useMutation({

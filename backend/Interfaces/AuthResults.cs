@@ -9,6 +9,8 @@ namespace backend.Interfaces
         public string? AccessToken { get; init; }
         public string? RawRefreshToken { get; init; }
         public DateTime RefreshTokenExpiresAt { get; init; }
+        /// <summary>Set when the account is locked after too many wrong passwords.</summary>
+        public TimeSpan? LockedFor { get; init; }
     }
 
     public class RefreshResult

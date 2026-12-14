@@ -31,9 +31,13 @@ Start the backend (it applies database migrations on startup):
 cd backend
 ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=SocialMediaQA;Username=postgres;Password=<your password>" \
 Jwt__Key="any-local-test-key-at-least-32-characters-long" \
+RateLimits__SignupsPerHourPerVisitor=500 \
+RateLimits__LoginsPerMinute=500 \
 ASPNETCORE_URLS=http://localhost:5055 \
 dotnet run --no-launch-profile
 ```
+
+The two `RateLimits__` lines raise the sign-up and login limits, because the seed script and the tests create many accounts from one address. For the rate-limit cases (RL-01 to RL-05), restart the backend **without** them so the real limits apply. The backend refuses to start without a `Jwt__Key` of at least 32 characters.
 
 Start the frontend in another terminal:
 
@@ -83,7 +87,20 @@ Each case: **ID**, steps, expected result. Desktop is 1440×900 unless a case sa
 | A-08 | Without logging in, call `GET /api/post` | 401 |
 | A-09 | Connect to `/hubs/chat` with no token | Connection refused |
 | A-10 | As alex, connect to the hub and try to invoke `JoinPersonalGroup` with maya's id | Method doesn't exist; alex receives nothing sent to maya |
+| A-12 | Start the backend with no `Jwt__Key`, then with `Jwt__Key=PLACEHOLDER_JWT_KEY_X`, then with a 10-character key | Each time it refuses to start, saying why (not set / placeholder / too short) |
 | A-11 | Make the backend fail (for example, stop Postgres) and call `POST /api/auth/login` from the frontend's origin | JSON 500 with `Access-Control-Allow-Origin` present; the error is in the server log |
+
+### Rate limits
+
+Run these with the backend restarted **without** the `RateLimits__` overrides from setup.
+
+| ID | Steps | Expected |
+|---|---|---|
+| RL-01 | Log in as jules with a wrong password 6 times, then with the right one | The first 5 say "Invalid username or password"; after that, including the right password, the page says the account is locked for 15 minutes. Other accounts still log in |
+| RL-02 | Post 11 times within a minute (same account) | The 11th shows "You're doing that too often. Try again in … seconds." Another account can still post |
+| RL-03 | Send 31 messages within a minute | The 31st is refused with the same message |
+| RL-04 | Register 11 accounts within an hour from one browser | The 11th is refused |
+| RL-05 | Like and unlike the same post 31 times quickly (62 requests) | Refused after 60 requests; the like state stays correct after a reload |
 
 ### Posts
 

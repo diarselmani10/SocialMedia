@@ -1,6 +1,8 @@
 using backend.DTOs;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using backend.Security;
 
 namespace backend.Controllers
 {
@@ -16,6 +18,7 @@ namespace backend.Controllers
         }
 
         [HttpPost("register")]
+        [EnableRateLimiting(RateLimitPolicies.Signup)]
         public async Task<IActionResult> Register([FromBody] RegisterDto dto)
         {
             var result = await _authService.RegisterAsync(dto);
@@ -26,9 +29,19 @@ namespace backend.Controllers
         }
 
         [HttpPost("login")]
+        [EnableRateLimiting(RateLimitPolicies.Login)]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
             var result = await _authService.LoginAsync(dto);
+            if (result.LockedFor is { } wait)
+            {
+                var minutes = Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes));
+                Response.Headers.RetryAfter = ((int)Math.Ceiling(wait.TotalSeconds)).ToString();
+                return StatusCode(StatusCodes.Status429TooManyRequests, new
+                {
+                    error = $"Too many wrong passwords. For your security, this account is locked for {minutes} minute{(minutes == 1 ? "" : "s")}."
+                });
+            }
             if (!result.Success)
                 return Unauthorized(new { error = "Invalid username or password" });
 
@@ -71,6 +84,7 @@ namespace backend.Controllers
         }
 
         [HttpPost("google")]
+        [EnableRateLimiting(RateLimitPolicies.Login)]
         public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginDto dto)
         {
             var result = await _authService.GoogleLoginAsync(dto.IdToken);

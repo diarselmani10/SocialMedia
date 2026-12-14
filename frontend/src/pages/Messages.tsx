@@ -13,6 +13,8 @@ import { Link, useLocation } from "react-router-dom";
 import Avatar from "../components/Avatar";
 import { ArrowLeft, MessageCircle, Send } from "lucide-react";
 import { timeAgo } from "../utils/timeAgo";
+import { apiErrorMessage } from "../utils/apiError";
+import { useToast } from "../context/ToastContext";
 
 interface Conversation {
   id: number;
@@ -61,6 +63,7 @@ async function fetchMessages(conversationId: number): Promise<Message[]> {
 
 export default function Messages() {
   const { user } = useAuth();
+  const toast = useToast();
   const location = useLocation();
   const queryClient = useQueryClient();
   const [selectedConversationId, setSelectedConversationId] = useState<
@@ -149,6 +152,11 @@ export default function Messages() {
     onSuccess: () => {
       setMessageText("");
     },
+    onError: (error) =>
+      toast(
+        apiErrorMessage(error, "Couldn't send your message. Try again."),
+        "error",
+      ),
   });
   const handleSend = () => {
     const result = MessageContentSchema.safeParse(messageText);

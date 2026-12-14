@@ -25,6 +25,10 @@ Status: phases 1–9 are built. An independent QA run on 2026-11-29 ([QA-REPORT.
 - [x] **Log out** clears the session on the server and in the browser.
 - [x] **Chat security:** the SignalR hub requires login, and each user is placed in their own group by the server, based on their token. A client can't join someone else's group.
 - [x] **Errors:** crashes return a JSON 500 that still carries CORS headers, and the exception is logged.
+- [x] **Signing key:** the server refuses to start if `Jwt:Key` is missing, the placeholder, or shorter than 32 characters. `appsettings.json` contains no key.
+  Done when: starting without `Jwt__Key` fails with a message saying why.
+- [x] **Password guessing:** after 5 wrong passwords an account is locked for 15 minutes, from any address. A visitor gets at most 20 login attempts a minute.
+- [x] **Flooding:** per user, at most 10 posts/comments/uploads, 30 messages and 60 likes/follows a minute. Sign-ups: 10 an hour per visitor and 100 an hour in total. Refusals return 429 with a "Try again in …" message, which the app shows. Limits can be changed with `RateLimits__*` settings.
 
 Phase checks: `dotnet test`; log in, reload, then check `localStorage` in DevTools.
 
@@ -113,6 +117,7 @@ Known gaps; not bugs in what's listed above.
 - [ ] No link previews.
 - [ ] Feeds don't update live; new posts appear after a refresh.
 - [ ] Display font (Bricolage Grotesque) hasn't been checked on the live site.
+- [ ] Medium and low items from the 2026-12-14 security test (details in the private report, kept out of this repository), including two product decisions: whether posts are private to approved followers, and who can message whom.
 - [ ] Messages has no unread badge in the navigation.
 - [ ] A message that arrives while its conversation is open still counts as unread in the list afterwards.
 - [ ] Upload success, Google sign-in and live-site checks (QA cases D-01 to D-04) haven't been run; they need Cloudinary keys and live access.

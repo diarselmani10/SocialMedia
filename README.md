@@ -37,6 +37,17 @@ This is a full-stack, real-time social media platform designed to connect users 
 
 ---
 
+## 🔐 Configuration
+
+The backend won't start without a secret signing key for logins:
+
+* **Production (Render):** set the `Jwt__Key` environment variable to a random value of at least 32 characters. Never use a value from this repository.
+* **Local development:** `cd backend && dotnet user-secrets set "Jwt:Key" "<random 32+ characters>"`
+
+Rate limits (login lockout, posting, messaging, sign-ups) have safe defaults and can be tuned with `RateLimits__*` environment variables, for example `RateLimits__PostsPerMinute=20`. See `backend/Security/RateLimitSettings.cs`.
+
+---
+
 ## 🌐 Deployment & Infrastructure
 
 * **Frontend Deployment:** Hosted on **Vercel** to provide an optimized, global CDN-driven delivery of static UI assets.

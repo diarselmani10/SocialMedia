@@ -1,7 +1,9 @@
-﻿using backend.Helpers;
+using backend.Helpers;
 using backend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using backend.Security;
 
 namespace backend.Controllers
 {
@@ -18,6 +20,7 @@ namespace backend.Controllers
         }
 
         [HttpPost("{targetUserId}")]
+        [EnableRateLimiting(RateLimitPolicies.Social)]
         public async Task<IActionResult> SendFollowRequest(int targetUserId)
         {
             int? userId = User.GetCurrentUserId();
@@ -101,6 +104,7 @@ namespace backend.Controllers
         }
 
         [HttpDelete("{targetUserId}")]
+        [EnableRateLimiting(RateLimitPolicies.Social)]
         public async Task<IActionResult> Unfollow(int targetUserId)
         {
             int? userId = User.GetCurrentUserId();

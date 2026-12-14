@@ -8,6 +8,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using System.Text;
+using System.Threading.RateLimiting;
+using backend.Helpers;
+using backend.Security;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +65,60 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+// ---- Rate limits: password guessing, spam and bot sign-ups ----
+builder.Services.Configure<RateLimitSettings>(builder.Configuration.GetSection(RateLimitSettings.Section));
+var limits = builder.Configuration.GetSection(RateLimitSettings.Section).Get<RateLimitSettings>() ?? new RateLimitSettings();
+builder.Services.AddSingleton<ILoginThrottle, LoginThrottle>();
+
+// Behind Vercel and Render the socket address is a proxy's, so use the visitor's
+// address from X-Forwarded-For. It can be faked, which is why sign-ups also have a
+// total cap and logins are also limited per account.
+static string Visitor(HttpContext ctx)
+{
+    var forwarded = ctx.Request.Headers["X-Forwarded-For"].ToString().Split(',', 2)[0].Trim();
+    return forwarded.Length > 0 ? forwarded : ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+}
+
+// Signed-in actions are counted per user, which can't be faked.
+static string UserOrVisitor(HttpContext ctx) =>
+    ctx.User.GetCurrentUserId() is int id ? $"user:{id}" : $"ip:{Visitor(ctx)}";
+
+static FixedWindowRateLimiterOptions PerWindow(int permits, TimeSpan window) =>
+    new() { PermitLimit = permits, Window = window, QueueLimit = 0 };
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, token) =>
+    {
+        var seconds = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retry)
+            ? Math.Max(1, (int)Math.Ceiling(retry.TotalSeconds))
+            : 60;
+        context.HttpContext.Response.Headers.RetryAfter = seconds.ToString();
+        var wait = seconds < 120 ? $"{seconds} seconds" : $"{(int)Math.Ceiling(seconds / 60.0)} minutes";
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { error = $"You're doing that too often. Try again in {wait}." }, token);
+    };
+
+    options.AddPolicy(RateLimitPolicies.Login, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        $"login:{Visitor(ctx)}", _ => PerWindow(limits.LoginsPerMinute, TimeSpan.FromMinutes(1))));
+    options.AddPolicy(RateLimitPolicies.Signup, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        $"signup:{Visitor(ctx)}", _ => PerWindow(limits.SignupsPerHourPerVisitor, TimeSpan.FromHours(1))));
+    options.AddPolicy(RateLimitPolicies.Posting, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        $"post:{UserOrVisitor(ctx)}", _ => PerWindow(limits.PostsPerMinute, TimeSpan.FromMinutes(1))));
+    options.AddPolicy(RateLimitPolicies.Messaging, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        $"msg:{UserOrVisitor(ctx)}", _ => PerWindow(limits.MessagesPerMinute, TimeSpan.FromMinutes(1))));
+    options.AddPolicy(RateLimitPolicies.Social, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        $"social:{UserOrVisitor(ctx)}", _ => PerWindow(limits.SocialActionsPerMinute, TimeSpan.FromMinutes(1))));
+
+    // Total sign-ups across all visitors, on top of the per-visitor limit.
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+        HttpMethods.IsPost(ctx.Request.Method) &&
+        ctx.Request.Path.StartsWithSegments("/api/auth/register", StringComparison.OrdinalIgnoreCase)
+            ? RateLimitPartition.GetFixedWindowLimiter("signup:all", _ => PerWindow(limits.SignupsPerHourTotal, TimeSpan.FromHours(1)))
+            : RateLimitPartition.GetNoLimiter("none"));
+});
+
 builder.Host.UseSerilog((context, config) =>
 {
     config.WriteTo.Console(new Serilog.Formatting.Json.JsonFormatter())
@@ -105,6 +163,13 @@ builder.Services.AddSingleton(cloudinary);
 
 var app = builder.Build();
 
+// Refuse to start with a signing key anyone could know: with it, anyone can
+// create a valid login for any user. Set Jwt__Key to a long random value.
+if (JwtKeyCheck.Problem(jwtKey) is { } keyProblem)
+    throw new InvalidOperationException(
+        $"Jwt:Key can't be used because {keyProblem}. Set the Jwt__Key environment variable " +
+        $"(or a user secret in development) to a random value of at least {JwtKeyCheck.MinimumBytes} characters.");
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -135,6 +200,7 @@ app.UseSerilogRequestLogging();
 app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
+app.UseRateLimiter(); // after authentication, so limits can be counted per user
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/chat");
