@@ -20,14 +20,18 @@ namespace backend.Services
             _hubContext = hubContext;
         }
 
-        public async Task<int> StartConversationAsync(int userId, int userId2)
+        public async Task<(StartConversationResult Result, int? ConversationId)> StartConversationAsync(int userId, int userId2)
         {
+            if (userId == userId2) return (StartConversationResult.CannotMessageSelf, null);
+            if (!await _context.Users.AnyAsync(u => u.Id == userId2)) return (StartConversationResult.UserNotFound, null);
+            if (await _context.IsBlockedEitherWayAsync(userId, userId2)) return (StartConversationResult.Blocked, null);
+
             var existing = await _context.Conversations
                 .FirstOrDefaultAsync(c =>
                     (c.User1Id == userId && c.User2Id == userId2) ||
                     (c.User1Id == userId2 && c.User2Id == userId));
 
-            if (existing != null) return existing.Id;
+            if (existing != null) return (StartConversationResult.Success, existing.Id);
 
             var conversation = new Conversation
             {
@@ -39,7 +43,7 @@ namespace backend.Services
             _context.Conversations.Add(conversation);
             await _context.SaveChangesAsync();
 
-            return conversation.Id;
+            return (StartConversationResult.Success, conversation.Id);
         }
 
         public async Task<List<ConversationSummaryDto>> GetConversationsAsync(int userId)
@@ -105,6 +109,9 @@ namespace backend.Services
                 .FirstOrDefaultAsync(c => c.Id == conversationId &&
                     (c.User1Id == userId || c.User2Id == userId));
             if (conversation == null) return (SendMessageResult.ConversationNotFound, null);
+
+            var otherId = conversation.User1Id == userId ? conversation.User2Id : conversation.User1Id;
+            if (await _context.IsBlockedEitherWayAsync(userId, otherId)) return (SendMessageResult.Blocked, null);
 
             var message = new Message
             {

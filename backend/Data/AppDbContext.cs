@@ -21,6 +21,7 @@ namespace backend.Data
 
         public DbSet<Message> Messages { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<Block> Blocks { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -66,6 +67,15 @@ namespace backend.Data
 
             modelBuilder.Entity<Notification>()
                 .HasIndex(n => new { n.UserId, n.CreatedAt });
+
+            modelBuilder.Entity<Block>()
+                .HasOne(b => b.Blocker).WithMany().HasForeignKey(b => b.BlockerId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Block>()
+                .HasOne(b => b.Blocked).WithMany().HasForeignKey(b => b.BlockedId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Block>()
+                .HasIndex(b => new { b.BlockerId, b.BlockedId }).IsUnique();
+            modelBuilder.Entity<Block>()
+                .HasIndex(b => b.BlockedId);
 
             // Prevent duplicate follows
             modelBuilder.Entity<Follow>()

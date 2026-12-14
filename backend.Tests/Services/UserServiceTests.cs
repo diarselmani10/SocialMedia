@@ -194,7 +194,7 @@ namespace backend.Tests.Services
             using var context = CreateContext();
             var service = new UserService(context);
 
-            var result = await service.UpdateProfileAsync(userId: 1, new UpdateProfileDto { Bio = "New bio" });
+            var (status, result) = await service.UpdateProfileAsync(userId: 1, new UpdateProfileDto { Bio = "New bio" });
 
             Assert.Null(result);
         }
@@ -207,7 +207,7 @@ namespace backend.Tests.Services
             await context.SaveChangesAsync();
 
             var service = new UserService(context);
-            var result = await service.UpdateProfileAsync(userId: 1, new UpdateProfileDto { Bio = "new bio", ProfilePic = "new.jpg" });
+            var (status, result) = await service.UpdateProfileAsync(userId: 1, new UpdateProfileDto { Bio = "new bio", ProfilePic = "new.jpg" });
 
             Assert.NotNull(result);
             Assert.Equal("new bio", result.Bio);
@@ -222,7 +222,7 @@ namespace backend.Tests.Services
             await context.SaveChangesAsync();
 
             var service = new UserService(context);
-            var result = await service.UpdateProfileAsync(userId: 1, new UpdateProfileDto { Bio = "new bio" });
+            var (status, result) = await service.UpdateProfileAsync(userId: 1, new UpdateProfileDto { Bio = "new bio" });
 
             Assert.NotNull(result);
             Assert.Equal("new bio", result.Bio);
@@ -237,7 +237,7 @@ namespace backend.Tests.Services
             await context.SaveChangesAsync();
 
             var service = new UserService(context);
-            var result = await service.UpdateProfileAsync(userId: 1, new UpdateProfileDto { ProfilePic = "new.jpg" });
+            var (status, result) = await service.UpdateProfileAsync(userId: 1, new UpdateProfileDto { ProfilePic = "new.jpg" });
 
             Assert.NotNull(result);
             Assert.Equal("old bio", result.Bio);

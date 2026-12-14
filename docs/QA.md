@@ -33,11 +33,12 @@ ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=SocialMe
 Jwt__Key="any-local-test-key-at-least-32-characters-long" \
 RateLimits__SignupsPerHourPerVisitor=500 \
 RateLimits__LoginsPerMinute=500 \
+Images__AllowedPrefixes__0=http://localhost:8099/ \
 ASPNETCORE_URLS=http://localhost:5055 \
 dotnet run --no-launch-profile
 ```
 
-The two `RateLimits__` lines raise the sign-up and login limits, because the seed script and the tests create many accounts from one address. For the rate-limit cases (RL-01 to RL-05), restart the backend **without** them so the real limits apply. The backend refuses to start without a `Jwt__Key` of at least 32 characters.
+The `Images__` line lets the seed script use photos served from `IMG_BASE` (only images from your own Cloudinary account are allowed otherwise; use the same address as `IMG_BASE`). The two `RateLimits__` lines raise the sign-up and login limits, because the seed script and the tests create many accounts from one address. For the rate-limit cases (RL-01 to RL-05), restart the backend **without** them so the real limits apply. The backend refuses to start without a `Jwt__Key` of at least 32 characters.
 
 Start the frontend in another terminal:
 
@@ -51,7 +52,7 @@ Load demo data (7 users, posts with hashtags and mentions, follows, likes, comme
 node scripts/seed-demo.mjs
 ```
 
-Every demo account uses the password `Password123`: `alex@demo.dev` (the main test user), `maya@demo.dev`, `leo@demo.dev`, `sam@demo.dev`, `nina@demo.dev`, `omar@demo.dev`, `jules@demo.dev`.
+Every demo account uses the password `Demo-Pass-2026`: `alex@demo.dev` (the main test user; a **private** account, so others need approval to see his posts), `maya@demo.dev`, `leo@demo.dev`, `sam@demo.dev`, `nina@demo.dev`, `omar@demo.dev`, `jules@demo.dev`.
 
 Photo uploads need Cloudinary keys. Without them, upload tests (P-03, P-04) can only check that bad files are rejected, so mark the success case **Blocked**. To get photo posts anyway, set `IMG_BASE` to any folder of `.jpg` files served over HTTP before seeding (see the top of the seed script).
 
@@ -150,6 +151,13 @@ Run these with the backend restarted **without** the `RateLimits__` overrides fr
 | S-04 | Unfollow someone from their profile | Button returns to "Follow"; their posts leave the Following feed after refresh |
 | S-05 | Open the profile of someone who follows you | "Follows you" badge shown |
 | S-06 | In Notifications → Requests, click a requester's name | Opens **their** profile (not someone else's) |
+| S-07 | As nina (not approved by alex), open alex's profile, a link to one of his posts, and Discover | "This account is private" with no posts; the post link says it doesn't exist; none of alex's posts in Discover or hashtag pages |
+| S-08 | As nina, follow jules (public) | Button changes straight to "Following"; jules gets "nina started following you" |
+| S-09 | As alex, Edit profile → turn off "Private account" → Save | Waiting requests become followers; the lock icon disappears |
+| S-10 | As alex, open nina's profile → "…" → Block, confirm | "You blocked @nina"; as nina: alex's profile shows "doesn't exist", messaging alex fails with "You can't message this person", alex is gone from search |
+| S-11 | As alex, Unblock nina | Follow and Message buttons return; nina can message alex again |
+| S-12 | `PATCH /api/user` with `profilePic` set to `https://example.com/x.gif`, and create a post with that as `imageUrl` | Both 400 ("links to other websites aren't allowed") |
+| S-13 | Register with an email that already has an account | Same "You're signed up" screen as a new account; no second account is created |
 
 ### Notifications
 

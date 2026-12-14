@@ -8,7 +8,7 @@ This is a full-stack, real-time social media platform designed to connect users 
 
 * **Secure Authentication:** Custom JWT-based authentication coupled with BCrypt password hashing.
 * **Real-Time Interactions:** Powered by **SignalR** for instantaneous instant messaging, live typing indicators, and read receipts.
-* **Robust Social Graph:** Comprehensive follow system featuring explicit pending, accepted, and rejected request workflows.
+* **Robust Social Graph:** Public or private accounts (private posts are only for approved followers), instant follows or follow requests, and blocking.
 * **Dynamic Feed & Engagement:** Personalized post feeds with support for text content, likes, nesting comments, and media.
 * **Media Management:** Seamless image uploading and processing integrated directly with **Cloudinary**.
 * **Notifications:** Likes, comments and accepted requests show who acted and link to the post; follow requests have their own tab.

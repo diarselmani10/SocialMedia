@@ -102,7 +102,11 @@ export default function Explore() {
                   </p>
                 )}
               </div>
-              <FollowButton userId={person.id} pending={!!person.isPending} />
+              <FollowButton
+                userId={person.id}
+                pending={!!person.isPending}
+                followed={!!person.followedNow}
+              />
             </li>
           ))}
         </ul>

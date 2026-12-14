@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import api from "../Api";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import { AlertCircle, ArrowRight, Check, Loader2 } from "lucide-react";
 import { SignupSchema } from "../schemas/register";
+import { apiErrorMessage } from "../utils/apiError";
 import AuthShell from "../components/AuthShell";
 import PasswordInput from "../components/PasswordInput";
 
@@ -38,17 +38,13 @@ export default function Register() {
     setIsSubmitting(true);
     try {
       await api.post("/auth/register", result.data);
-      navigate("/login");
+      // The same reply comes back when the email already has an account (so the
+      // form can't reveal who's registered); the login page explains both cases.
+      navigate("/login", { state: { registeredEmail: result.data.email } });
     } catch (error) {
-      console.error("Registration failed:", error);
-      if (axios.isAxiosError(error)) {
-        setIsError(
-          error.response?.data?.error ??
-            "Registration failed. Please try again.",
-        );
-      } else {
-        setIsError("Registration failed. Please try again.");
-      }
+      setIsError(
+        apiErrorMessage(error, "Registration failed. Please try again."),
+      );
     } finally {
       setIsSubmitting(false);
     }

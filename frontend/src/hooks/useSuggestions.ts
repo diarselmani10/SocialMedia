@@ -16,13 +16,17 @@ export function useFollowUser() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (userId: number) => api.post(`/follow/${userId}`),
-    onSuccess: (_res, userId) => {
+    onSuccess: (res, userId) => {
+      const followedNow = res.data?.status === "following";
       // Show "Requested" in place. The server leaves requested people out of
       // suggestions, so they drop off the list the next time it refreshes.
       queryClient.setQueryData<Friend[]>(["availableFriends"], (list) =>
-        list?.map((f) => (f.id === userId ? { ...f, isPending: true } : f)),
+        list?.map((f) =>
+          f.id === userId ? { ...f, isPending: true, followedNow } : f,
+        ),
       );
       queryClient.invalidateQueries({ queryKey: ["user", userId] });
+      if (followedNow) queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
   });
 }

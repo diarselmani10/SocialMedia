@@ -16,6 +16,9 @@ namespace backend.Services
 
         private readonly ILoginThrottle? _throttle;
 
+        // A real bcrypt hash of a random value, checked when there's no account to compare against.
+        private static readonly string TimingDummyHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString());
+
         public AuthService(AppDbContext context, ITokenService tokenService, ILogger<AuthService> logger, ILoginThrottle? throttle = null)
         {
             _context = context;
@@ -26,14 +29,17 @@ namespace backend.Services
 
         public async Task<RegisterResult> RegisterAsync(RegisterDto dto)
         {
-            bool userExists = await _context.Users.AnyAsync(u =>
-                u.Email.ToLower() == dto.Email.ToLower() ||
-                u.Username.ToLower() == dto.Username.ToLower());
+            // Usernames are public, so saying one is taken reveals nothing new.
+            if (await _context.Users.AnyAsync(u => u.Username.ToLower() == dto.Username.ToLower()))
+                return RegisterResult.UsernameTaken;
 
-            if (userExists)
+            // An existing email gets the same reply as a new account (and takes as long,
+            // thanks to the hash), so the form can't be used to find out who's registered.
+            if (await _context.Users.AnyAsync(u => u.Email.ToLower() == dto.Email.ToLower()))
             {
-                _logger.LogWarning("Registration attempt failed — duplicate user for {Email}", dto.Email);
-                return RegisterResult.UserAlreadyExists;
+                BCrypt.Net.BCrypt.HashPassword(dto.Password);
+                _logger.LogInformation("Sign-up with an email that already has an account");
+                return RegisterResult.EmailAlreadyRegistered;
             }
 
             var user = new User
@@ -61,7 +67,12 @@ namespace backend.Services
             }
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.Email.ToLower());
-            if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
+
+            // Always run one password check, even for unknown emails or Google-only accounts,
+            // so the response time doesn't reveal which emails have accounts.
+            var hash = string.IsNullOrEmpty(user?.PasswordHash) ? null : user.PasswordHash;
+            var passwordOk = BCrypt.Net.BCrypt.Verify(dto.Password, hash ?? TimingDummyHash) && hash != null;
+            if (user == null || !passwordOk)
             {
                 _throttle?.RecordFailure(dto.Email);
                 _logger.LogWarning("Failed login attempt for {Email}", dto.Email);

@@ -13,8 +13,11 @@ import {
   Grid3x3,
   Heart,
   Loader2,
+  Lock,
   MessageCircle,
+  MoreHorizontal,
   Rows3,
+  ShieldOff,
 } from "lucide-react";
 import api from "../Api";
 import TextTile from "../components/TextTile";
@@ -25,6 +28,8 @@ import Avatar from "../components/Avatar";
 import { gradientFor } from "../utils/gradient";
 import RichText from "../components/RichText";
 import Modal from "../components/Modal";
+import Menu from "../components/Menu";
+import { apiErrorMessage } from "../utils/apiError";
 import { useAuth } from "../context/useAuth";
 import { useToast } from "../context/ToastContext";
 import { usePostList } from "../hooks/usePostList";
@@ -78,6 +83,7 @@ function EditProfileModal({
   const queryClient = useQueryClient();
   const toast = useToast();
   const [bio, setBio] = useState(profile.bio ?? "");
+  const [isPrivate, setIsPrivate] = useState(profile.isPrivate);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
@@ -96,17 +102,21 @@ function EditProfileModal({
         form.append("file", file);
         profilePic = (await api.post("/post/upload", form)).data.url;
       }
-      return (await api.patch("/user", { bio: bio.trim(), profilePic })).data;
+      return (
+        await api.patch("/user", { bio: bio.trim(), profilePic, isPrivate })
+      ).data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user", profile.id] });
       // Avatars are embedded in posts; refresh lists so the new photo shows everywhere.
       queryClient.invalidateQueries({ queryKey: ["userPosts", profile.id] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["followRequests"] });
       toast("Profile updated");
       onClose();
     },
-    onError: () => toast("Couldn't save your profile", "error"),
+    onError: (error) =>
+      toast(apiErrorMessage(error, "Couldn't save your profile"), "error"),
   });
 
   return (
@@ -178,6 +188,25 @@ function EditProfileModal({
         >
           {bio.length}/300
         </p>
+
+        <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-hairline-soft p-4">
+          <input
+            type="checkbox"
+            checked={isPrivate}
+            onChange={(e) => setIsPrivate(e.target.checked)}
+            className="mt-1 h-4 w-4 accent-[var(--color-primary)]"
+          />
+          <span>
+            <span className="flex items-center gap-1.5 font-semibold text-ink-deep">
+              <Lock size={15} /> Private account
+            </span>
+            <span className="mt-0.5 block text-sm text-steel">
+              {isPrivate
+                ? "Only followers you approve can see your posts. New followers send a request."
+                : "Anyone can see your posts and follow you without a request."}
+            </span>
+          </span>
+        </label>
       </div>
     </Modal>
   );
@@ -206,7 +235,8 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
     enabled: Number.isFinite(id) && id > 0,
   });
 
-  const posts = usePostList(["userPosts", id], `/post/user/${id}`, !!profile);
+  const canSeePosts = !!profile?.canSeePosts && !profile?.blockedByYou;
+  const posts = usePostList(["userPosts", id], `/post/user/${id}`, canSeePosts);
 
   const follow = useMutation({
     mutationFn: () =>
@@ -218,7 +248,33 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
       queryClient.invalidateQueries({ queryKey: ["availableFriends"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
-    onError: () => toast("Couldn't update follow. Try again.", "error"),
+    onError: (error) =>
+      toast(
+        apiErrorMessage(error, "Couldn't update follow. Try again."),
+        "error",
+      ),
+  });
+
+  const block = useMutation({
+    mutationFn: (blockIt: boolean) =>
+      blockIt ? api.post(`/user/${id}/block`) : api.delete(`/user/${id}/block`),
+    onSuccess: (_res, blockIt) => {
+      queryClient.invalidateQueries({ queryKey: ["user", id] });
+      queryClient.invalidateQueries({ queryKey: ["availableFriends"] });
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["explorePosts"] });
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      toast(
+        blockIt
+          ? `Blocked @${profile?.username}`
+          : `Unblocked @${profile?.username}`,
+      );
+    },
+    onError: (error) =>
+      toast(
+        apiErrorMessage(error, "Couldn't update the block. Try again."),
+        "error",
+      ),
   });
 
   const message = useMutation({
@@ -287,6 +343,14 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
     >
       Edit profile
     </button>
+  ) : profile.blockedByYou ? (
+    <button
+      onClick={() => block.mutate(false)}
+      disabled={block.isPending}
+      className="btn-ghost btn-compact h-9 flex-1 sm:flex-none"
+    >
+      Unblock
+    </button>
   ) : (
     <>
       <button
@@ -318,6 +382,25 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
       >
         Message
       </button>
+      <Menu
+        label={`More options for ${profile.username}`}
+        trigger={<MoreHorizontal size={20} />}
+        items={[
+          {
+            label: `Block @${profile.username}`,
+            icon: <ShieldOff size={17} />,
+            danger: true,
+            onSelect: () => {
+              if (
+                window.confirm(
+                  `Block @${profile.username}? They won't be able to message you, follow you or see your posts, and you'll stop following each other.`,
+                )
+              )
+                block.mutate(true);
+            },
+          },
+        ]}
+      />
     </>
   );
 
@@ -347,6 +430,13 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
             <div className="hidden flex-wrap items-center gap-3 sm:flex">
               <h1 className="mr-3 truncate font-display text-[28px] font-bold leading-none tracking-[-0.025em]">
                 {profile.username}
+                {profile.isPrivate && (
+                  <Lock
+                    size={18}
+                    className="ml-2 inline align-baseline text-steel"
+                    aria-label="Private account"
+                  />
+                )}
               </h1>
               {buttons}
             </div>
@@ -382,108 +472,139 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
         </div>
       </section>
 
-      {/* Grid / list switch */}
-      <div
-        role="tablist"
-        className="mt-6 flex justify-center gap-14 border-t border-hairline-soft sm:mt-10"
-      >
-        {TABS.map(({ id: tabId, label, icon: Icon }) => {
-          const active = tab === tabId;
-          return (
-            <button
-              key={tabId}
-              role="tab"
-              aria-selected={active}
-              onClick={() =>
-                setSearch(tabId === "list" ? { tab: "list" } : {}, {
-                  replace: true,
-                })
-              }
-              className={`-mt-px flex items-center gap-2 border-t py-3.5 text-sm font-semibold transition ${
-                active
-                  ? "border-ink-deep text-ink-deep"
-                  : "border-transparent text-stone hover:text-steel"
-              }`}
-            >
-              <Icon size={16} strokeWidth={2.2} />
-              {label}
-            </button>
-          );
-        })}
-      </div>
-
-      {posts.isLoading ? (
-        <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div
-              key={i}
-              className="aspect-square animate-pulse bg-surface-soft"
-            />
-          ))}
-        </div>
-      ) : posts.posts.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+      {profile.blockedByYou ? (
+        <div className="mt-6 flex flex-col items-center gap-3 border-t border-hairline-soft px-6 py-14 text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink-deep text-ink-deep">
-            <Camera size={30} strokeWidth={1.6} />
+            <ShieldOff size={28} strokeWidth={1.6} />
           </span>
           <h2 className="font-display text-2xl font-bold">
-            {isOwner ? "Share your first post" : "No posts yet"}
+            You blocked @{profile.username}
           </h2>
           <p className="max-w-xs text-[15px] text-steel">
-            {isOwner
-              ? "Photos and posts you share will show up on your profile."
-              : `When ${profile.username} posts, you'll see it here.`}
+            They can't message you, follow you or see your posts. Unblock them
+            to change that.
           </p>
         </div>
-      ) : tab === "grid" ? (
-        <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
-          {posts.posts.map((p) => (
-            <Link
-              key={p.id}
-              to={`/post/${p.id}`}
-              className="group relative block aspect-square overflow-hidden bg-surface-soft"
-              aria-label={`Post: ${p.content.slice(0, 60) || "photo"}`}
-            >
-              {p.imageUrl ? (
-                <img
-                  src={optimizeCloudinaryUrl(p.imageUrl, 500, 500)}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <TextTile post={p} interactive={false} />
-              )}
-              {/* Counts on hover, desktop */}
-              <span className="absolute inset-0 hidden items-center justify-center gap-6 bg-black/35 text-[15px] font-bold text-white group-hover:flex">
-                <span className="flex items-center gap-1.5">
-                  <Heart size={20} className="fill-white" /> {p.likesCount}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <MessageCircle
-                    size={20}
-                    className="-scale-x-100 fill-white"
-                  />{" "}
-                  {p.commentsCount}
-                </span>
-              </span>
-            </Link>
-          ))}
+      ) : !canSeePosts ? (
+        <div className="mt-6 flex flex-col items-center gap-3 border-t border-hairline-soft px-6 py-14 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink-deep text-ink-deep">
+            <Lock size={28} strokeWidth={1.6} />
+          </span>
+          <h2 className="font-display text-2xl font-bold">
+            This account is private
+          </h2>
+          <p className="max-w-xs text-[15px] text-steel">
+            {profile.isFollowing === "pending"
+              ? "Your follow request is waiting for approval."
+              : "Follow this account to see their photos and posts."}
+          </p>
         </div>
       ) : (
-        <div className="mx-auto max-w-[470px] pt-2">
-          {posts.posts.map((p) => (
-            <PostCard key={p.id} post={p} currentUserId={user?.userId} />
-          ))}
-        </div>
-      )}
+        <>
+          {/* Grid / list switch */}
+          <div
+            role="tablist"
+            className="mt-6 flex justify-center gap-14 border-t border-hairline-soft sm:mt-10"
+          >
+            {TABS.map(({ id: tabId, label, icon: Icon }) => {
+              const active = tab === tabId;
+              return (
+                <button
+                  key={tabId}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() =>
+                    setSearch(tabId === "list" ? { tab: "list" } : {}, {
+                      replace: true,
+                    })
+                  }
+                  className={`-mt-px flex items-center gap-2 border-t py-3.5 text-sm font-semibold transition ${
+                    active
+                      ? "border-ink-deep text-ink-deep"
+                      : "border-transparent text-stone hover:text-steel"
+                  }`}
+                >
+                  <Icon size={16} strokeWidth={2.2} />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
 
-      <FeedEnd
-        hasNextPage={!!posts.hasNextPage}
-        isFetchingNextPage={posts.isFetchingNextPage}
-        fetchNextPage={() => posts.fetchNextPage()}
-        isEmpty={posts.posts.length === 0}
-      />
+          {posts.isLoading ? (
+            <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
+              {Array.from({ length: 6 }, (_, i) => (
+                <div
+                  key={i}
+                  className="aspect-square animate-pulse bg-surface-soft"
+                />
+              ))}
+            </div>
+          ) : posts.posts.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink-deep text-ink-deep">
+                <Camera size={30} strokeWidth={1.6} />
+              </span>
+              <h2 className="font-display text-2xl font-bold">
+                {isOwner ? "Share your first post" : "No posts yet"}
+              </h2>
+              <p className="max-w-xs text-[15px] text-steel">
+                {isOwner
+                  ? "Photos and posts you share will show up on your profile."
+                  : `When ${profile.username} posts, you'll see it here.`}
+              </p>
+            </div>
+          ) : tab === "grid" ? (
+            <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
+              {posts.posts.map((p) => (
+                <Link
+                  key={p.id}
+                  to={`/post/${p.id}`}
+                  className="group relative block aspect-square overflow-hidden bg-surface-soft"
+                  aria-label={`Post: ${p.content.slice(0, 60) || "photo"}`}
+                >
+                  {p.imageUrl ? (
+                    <img
+                      src={optimizeCloudinaryUrl(p.imageUrl, 500, 500)}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <TextTile post={p} interactive={false} />
+                  )}
+                  {/* Counts on hover, desktop */}
+                  <span className="absolute inset-0 hidden items-center justify-center gap-6 bg-black/35 text-[15px] font-bold text-white group-hover:flex">
+                    <span className="flex items-center gap-1.5">
+                      <Heart size={20} className="fill-white" /> {p.likesCount}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <MessageCircle
+                        size={20}
+                        className="-scale-x-100 fill-white"
+                      />{" "}
+                      {p.commentsCount}
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="mx-auto max-w-[470px] pt-2">
+              {posts.posts.map((p) => (
+                <PostCard key={p.id} post={p} currentUserId={user?.userId} />
+              ))}
+            </div>
+          )}
+
+          <FeedEnd
+            hasNextPage={!!posts.hasNextPage}
+            isFetchingNextPage={posts.isFetchingNextPage}
+            fetchNextPage={() => posts.fetchNextPage()}
+            isEmpty={posts.posts.length === 0}
+          />
+        </>
+      )}
 
       {isOwner && editing && (
         <EditProfileModal

@@ -20,5 +20,9 @@ namespace backend.DTOs
         public int PostsCount { get; set; }
         public string? IsFollowing { get; set; }
         public bool FollowsYou { get; set; }
+        public bool IsPrivate { get; set; }
+        public bool BlockedByYou { get; set; }
+        /// <summary>Whether you may see this person's posts (yours, public, or an approved follow).</summary>
+        public bool CanSeePosts { get; set; }
     }
 }

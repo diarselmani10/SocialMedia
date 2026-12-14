@@ -9,5 +9,8 @@ namespace backend.DTOs
 
         [MaxLength(500)]
         public string? ProfilePic { get; set; }
+
+        /// <summary>Null leaves the setting unchanged.</summary>
+        public bool? IsPrivate { get; set; }
     }
 }

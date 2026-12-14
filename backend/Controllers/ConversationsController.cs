@@ -28,8 +28,15 @@ namespace backend.Controllers
             int? userId = User.GetCurrentUserId();
             if (userId == null) return Unauthorized();
 
-            var conversationId = await _conversationService.StartConversationAsync(userId.Value, userId2);
-            return Ok(new { conversationId });
+            var (result, conversationId) = await _conversationService.StartConversationAsync(userId.Value, userId2);
+            return result switch
+            {
+                StartConversationResult.Success => Ok(new { conversationId }),
+                StartConversationResult.UserNotFound => NotFound(new { error = "That account doesn't exist." }),
+                StartConversationResult.CannotMessageSelf => BadRequest(new { error = "You can't message yourself." }),
+                StartConversationResult.Blocked => StatusCode(StatusCodes.Status403Forbidden, new { error = "You can't message this person." }),
+                _ => StatusCode(500)
+            };
         }
 
         [HttpGet]
@@ -68,6 +75,7 @@ namespace backend.Controllers
             return result switch
             {
                 SendMessageResult.ConversationNotFound => NotFound(),
+                SendMessageResult.Blocked => StatusCode(StatusCodes.Status403Forbidden, new { error = "You can't message this person." }),
                 SendMessageResult.Success => Ok(message),
                 _ => StatusCode(500)
             };

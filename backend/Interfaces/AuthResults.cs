@@ -1,7 +1,8 @@
 
 namespace backend.Interfaces
 {
-    public enum RegisterResult { Success, UserAlreadyExists }
+    /// <summary>EmailAlreadyRegistered gets the same reply as Success, so sign-up doesn't reveal who has an account.</summary>
+    public enum RegisterResult { Success, UsernameTaken, EmailAlreadyRegistered }
 
     public class LoginResult
     {

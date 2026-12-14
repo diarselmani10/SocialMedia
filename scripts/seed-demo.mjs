@@ -7,6 +7,8 @@
 // Run it once on an empty database: it registers fixed demo accounts.
 const B = (process.env.API_URL ?? "http://localhost:5055") + "/api";
 const IMG = process.env.IMG_BASE;
+// Common passwords like "Password123" are rejected, so the demo uses this one.
+const PASSWORD = "Demo-Pass-2026";
 const req = async (method, path, token, body) => {
   const r = await fetch(B + path, { method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const text = await r.text();
@@ -24,18 +26,20 @@ const people = {
 };
 const u = {};
 for (const [name, bio] of Object.entries(people)) {
-  await req("POST", "/auth/register", null, { username: name, email: `${name}@demo.dev`, password: "Password123" });
-  const { accessToken } = await req("POST", "/auth/login", null, { email: `${name}@demo.dev`, password: "Password123" });
+  await req("POST", "/auth/register", null, { username: name, email: `${name}@demo.dev`, password: PASSWORD });
+  const { accessToken } = await req("POST", "/auth/login", null, { email: `${name}@demo.dev`, password: PASSWORD });
   const id = Number(JSON.parse(Buffer.from(accessToken.split(".")[1], "base64url")).userId);
   u[name] = { token: accessToken, id };
   await req("PATCH", "/user", accessToken, { bio });
 }
+// alex is a private account (follows need approval); everyone else is public.
+await req("PATCH", "/user", u.alex.token, { isPrivate: true });
 const follow = async (from, to, accept = true) => {
-  await req("POST", `/follow/${u[to].id}`, u[from].token);
-  if (accept) await req("PATCH", `/follow/${u[from].id}/accept`, u[to].token);
+  const r = await req("POST", `/follow/${u[to].id}`, u[from].token);
+  if (r.status === "requested" && accept) await req("PATCH", `/follow/${u[from].id}/accept`, u[to].token);
 };
 for (const to of ["maya", "leo", "sam", "jules"]) await follow("alex", to);
-for (const from of ["maya", "leo", "omar"]) await follow(from, "alex");
+for (const from of ["maya", "leo", "omar", "sam", "jules"]) await follow(from, "alex");
 await follow("nina", "alex", false);          // pending request for alex
 await follow("maya", "leo"); await follow("leo", "maya"); await follow("sam", "maya"); await follow("jules", "sam");
 
@@ -67,5 +71,5 @@ await comment("sam", p.plants, "Bright indirect light + don't overwater. Looks g
 await comment("maya", p.plants, "So green 💚");
 await comment("alex", p.hike, "I'm in! Bringing the trail mix 🥜");
 await comment("leo", p.hello, "Welcome aboard! 🎉");
-console.log("Seeded demo data. Log in as alex@demo.dev / Password123");
+console.log(`Seeded demo data. Log in as alex@demo.dev / ${PASSWORD}`);
 console.log(JSON.stringify({ users: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, v.id])), posts: p }));

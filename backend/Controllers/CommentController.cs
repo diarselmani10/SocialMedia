@@ -28,7 +28,7 @@ namespace backend.Controllers
             int? userId = User.GetCurrentUserId();
             if (userId == null) return Unauthorized("Invalid user ID in token");
 
-            var comments = await _commentService.GetCommentsForPostAsync(postId);
+            var comments = await _commentService.GetCommentsForPostAsync(postId, userId.Value);
             if (comments == null) return NotFound("Post not found");
 
             return Ok(comments);

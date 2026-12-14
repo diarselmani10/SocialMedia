@@ -52,7 +52,7 @@ namespace backend.Tests.Services
         }
 
         [Fact]
-        public async Task RegisterAsync_DuplicateEmail_ReturnsUserAlreadyExists()
+        public async Task RegisterAsync_DuplicateEmail_ReturnsEmailAlreadyRegistered_AndCreatesNothing()
         {
             using var context = CreateContext();
             context.Users.Add(new User { Username = "existing", Email = "diar@test.com", PasswordHash = "x" });
@@ -67,12 +67,12 @@ namespace backend.Tests.Services
                 Password = "Password123!"
             });
 
-            Assert.Equal(RegisterResult.UserAlreadyExists, result);
+            Assert.Equal(RegisterResult.EmailAlreadyRegistered, result);
             Assert.Single(context.Users); // no second user created
         }
 
         [Fact]
-        public async Task RegisterAsync_DuplicateUsername_ReturnsUserAlreadyExists()
+        public async Task RegisterAsync_DuplicateUsername_ReturnsUsernameTaken()
         {
             using var context = CreateContext();
             context.Users.Add(new User { Username = "diar", Email = "other@test.com", PasswordHash = "x" });
@@ -87,7 +87,7 @@ namespace backend.Tests.Services
                 Password = "Password123!"
             });
 
-            Assert.Equal(RegisterResult.UserAlreadyExists, result);
+            Assert.Equal(RegisterResult.UsernameTaken, result);
         }
 
         [Fact]

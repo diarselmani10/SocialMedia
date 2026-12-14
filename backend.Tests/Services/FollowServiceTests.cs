@@ -31,6 +31,8 @@ namespace backend.Tests.Services
         public async Task SendFollowRequestAsync_AlreadySent_ReturnsAlreadySent()
         {
             using var context = CreateContext();
+            context.Users.Add(new User { Id = 1, Username = "one" });
+            context.Users.Add(new User { Id = 2, Username = "two" });
             context.Follows.Add(new Follow
             {
                 FollowerId = 1,
@@ -50,6 +52,9 @@ namespace backend.Tests.Services
         public async Task SendFollowRequestAsync_NewRequest_ReturnsSuccessAndPersists()
         {
             using var context = CreateContext();
+            context.Users.Add(new User { Id = 1, Username = "one" });
+            context.Users.Add(new User { Id = 2, Username = "two", IsPrivate = true }); // private: needs approval
+            await context.SaveChangesAsync();
             var service = new FollowService(context);
 
             var result = await service.SendFollowRequestAsync(userId: 1, targetUserId: 2);

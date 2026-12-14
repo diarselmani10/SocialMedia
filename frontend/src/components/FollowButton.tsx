@@ -1,15 +1,18 @@
 import { UserPlus } from "lucide-react";
 import { useFollowUser } from "../hooks/useSuggestions";
 
-/** Follow button for suggestion lists. Shows "Requested" once a request is pending. */
+/** Follow button for suggestion lists. Shows "Following" (public) or "Requested" (private) afterwards. */
 export default function FollowButton({
   userId,
   pending,
+  followed = false,
   compact = false,
   link = false,
 }: {
   userId: number;
   pending: boolean;
+  /** Following now (public account) rather than waiting for approval. */
+  followed?: boolean;
   compact?: boolean;
   /** Plain text button for dense suggestion lists. */
   link?: boolean;
@@ -20,7 +23,7 @@ export default function FollowButton({
   if (link)
     return pending ? (
       <span className="shrink-0 text-[13px] font-semibold text-stone">
-        Requested
+        {followed ? "Following" : "Requested"}
       </span>
     ) : (
       <button
@@ -38,7 +41,7 @@ export default function FollowButton({
       <span
         className={`btn-ghost shrink-0 cursor-default ${compact ? "btn-compact" : ""} text-steel`}
       >
-        Requested
+        {followed ? "Following" : "Requested"}
       </span>
     );
 

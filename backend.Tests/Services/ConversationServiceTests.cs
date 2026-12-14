@@ -37,15 +37,23 @@ namespace backend.Tests.Services
             return mockHubContext;
         }
 
+        private static async Task SeedTwoUsersAsync(AppDbContext context)
+        {
+            context.Users.Add(new User { Id = 1, Username = "one", Email = "one@t.com" });
+            context.Users.Add(new User { Id = 2, Username = "two", Email = "two@t.com" });
+            await context.SaveChangesAsync();
+        }
+
         // ---------- StartConversationAsync ----------
 
         [Fact]
         public async Task StartConversationAsync_NoExisting_CreatesNewConversation()
         {
             using var context = CreateContext();
+            await SeedTwoUsersAsync(context);
             var service = new ConversationService(context, CreateHubContextMock().Object);
 
-            var conversationId = await service.StartConversationAsync(userId: 1, userId2: 2);
+            var (_, conversationId) = await service.StartConversationAsync(userId: 1, userId2: 2);
 
             Assert.True(conversationId > 0);
             Assert.Single(context.Conversations);
@@ -55,11 +63,12 @@ namespace backend.Tests.Services
         public async Task StartConversationAsync_ExistingConversation_ReturnsSameId()
         {
             using var context = CreateContext();
+            await SeedTwoUsersAsync(context);
             context.Conversations.Add(new Conversation { Id = 1, User1Id = 1, User2Id = 2, CreatedAt = DateTime.UtcNow });
             await context.SaveChangesAsync();
 
             var service = new ConversationService(context, CreateHubContextMock().Object);
-            var conversationId = await service.StartConversationAsync(userId: 1, userId2: 2);
+            var (_, conversationId) = await service.StartConversationAsync(userId: 1, userId2: 2);
 
             Assert.Equal(1, conversationId);
             Assert.Single(context.Conversations); // no duplicate created
@@ -69,12 +78,13 @@ namespace backend.Tests.Services
         public async Task StartConversationAsync_ExistingConversation_ReversedUserOrder_StillFindsIt()
         {
             using var context = CreateContext();
-            context.Conversations.Add(new Conversation { Id = 1, User1Id = 1, User2Id = 2, CreatedAt = DateTime.UtcNow });
+await SeedTwoUsersAsync(context);
+                        context.Conversations.Add(new Conversation { Id = 1, User1Id = 1, User2Id = 2, CreatedAt = DateTime.UtcNow });
             await context.SaveChangesAsync();
 
             var service = new ConversationService(context, CreateHubContextMock().Object);
             // calling with users reversed compared to how the conversation was stored
-            var conversationId = await service.StartConversationAsync(userId: 2, userId2: 1);
+            var (_, conversationId) = await service.StartConversationAsync(userId: 2, userId2: 1);
 
             Assert.Equal(1, conversationId);
             Assert.Single(context.Conversations);
