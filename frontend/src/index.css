@@ -10,78 +10,93 @@
  */
 @theme {
   /* Brand */
-  --color-primary: #1d7cf2;
-  --color-primary-deep: #1466d6;
-  --color-primary-soft: #e8f2fe;
-  --color-accent: #ff5a7a; /* likes, highlights */
-  --color-accent-soft: #ffe8ed;
+  --color-primary: #2563eb;
+  --color-primary-deep: #1d4ed8;
+  --color-primary-soft: #eaf0fd;
+  --color-accent: #e11d48; /* likes */
+  --color-accent-soft: #fde7ec;
+  --color-notice: #f59e0b; /* unread badges */
+
+  /* Navy top bar (same in light and dark) */
+  --color-bar: #0d1626;
+  --color-bar-soft: #17233a;
+  --color-bar-line: #24324d;
+  --color-bar-text: #a9b4c6;
 
   /* Surfaces */
-  --color-canvas: #ffffff; /* page background: flat, posts sit directly on it */
-  --color-surface: #ffffff; /* cards, header */
-  --color-surface-soft: #f0f0f5; /* inputs, hovers, comment bubbles */
-  --color-surface-strong: #e6e6ee;
+  --color-canvas: #f3f4f6; /* page background */
+  --color-surface: #ffffff; /* cards */
+  --color-surface-soft: #f1f3f6; /* inputs, hovers, comment areas */
+  --color-surface-strong: #e3e7ee;
 
   /* Text, darkest → lightest */
-  --color-ink-deep: #121218;
-  --color-ink: #1d1d26;
-  --color-charcoal: #42424f;
-  --color-steel: #6b6b7b;
-  --color-stone: #9696a6;
+  --color-ink-deep: #0f172a;
+  --color-ink: #1e293b;
+  --color-charcoal: #334155;
+  --color-steel: #556070;
+  --color-stone: #7b8698;
 
   /* Lines */
-  --color-hairline: #d9d9e3;
-  --color-hairline-soft: #e8e8ef;
+  --color-hairline: #dfe3e9;
+  --color-hairline-soft: #e8ebef;
 
   /* States */
-  --color-disabled: #c4c4d0;
-  --color-critical: #e5484d;
+  --color-disabled: #c3cad5;
+  --color-critical: #dc2626;
   --color-critical-soft: #fde8e8;
-  --color-success: #2f9e6b;
+  --color-success: #15803d;
 
-  /* Expressive display face: wordmark, profile names, text-post tiles */
   --font-display:
-    "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui,
-    sans-serif;
+    "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
   --font-sans:
-    "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
 
   --shadow-panel:
-    0 1px 2px rgb(18 18 24 / 0.04), 0 8px 24px -8px rgb(18 18 24 / 0.12);
+    0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px -8px rgb(15 23 42 / 0.14);
   --shadow-float:
-    0 2px 4px rgb(18 18 24 / 0.04), 0 24px 48px -12px rgb(18 18 24 / 0.22);
+    0 2px 4px rgb(15 23 42 / 0.05), 0 20px 40px -12px rgb(15 23 42 / 0.25);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #2f8cff;
-  --color-primary-deep: #6aaeff;
-  --color-primary-soft: #0f2540;
-  --color-accent: #ff6b88;
-  --color-accent-soft: #3a1822;
+  --color-primary: #3b82f6;
+  --color-primary-deep: #7fb0ff;
+  --color-primary-soft: #16264a;
+  --color-accent: #fb7185;
+  --color-accent-soft: #3b1622;
 
-  --color-canvas: #0d0d12;
-  --color-surface: #0d0d12;
-  --color-surface-soft: #1b1b23;
-  --color-surface-strong: #26262f;
+  --color-bar: #0d1626;
+  --color-bar-soft: #17233a;
+  --color-bar-line: #1c2a44;
 
-  --color-ink-deep: #f4f4f8;
-  --color-ink: #e6e6ee;
-  --color-charcoal: #c2c2cf;
-  --color-steel: #9a9aab;
-  --color-stone: #6f6f80;
+  --color-canvas: #070c16;
+  --color-surface: #0f1726;
+  --color-surface-soft: #18223a;
+  --color-surface-strong: #22304b;
 
-  --color-hairline: #31313d;
-  --color-hairline-soft: #24242e;
+  --color-ink-deep: #f1f5fb;
+  --color-ink: #e3e8f0;
+  --color-charcoal: #c3ccd9;
+  --color-steel: #a0acbf;
+  --color-stone: #75839a;
 
-  --color-disabled: #3b3b48;
-  --color-critical: #ff6369;
+  --color-hairline: #24324d;
+  --color-hairline-soft: #1c2840;
+
+  --color-disabled: #33415c;
+  --color-critical: #f87171;
   --color-critical-soft: #3b1618;
-  --color-success: #4cc38a;
+  --color-success: #4ade80;
 
   --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.6);
-  --shadow-float: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  --shadow-float: 0 20px 40px -12px rgb(0 0 0 / 0.7);
+}
+
+/* Avatars are rounded squares, not circles. */
+@utility rounded-avatar {
+  border-radius: 24%;
 }
 
 @layer base {
@@ -92,7 +107,7 @@
     background: var(--color-canvas);
     color: var(--color-ink-deep);
     font-family: var(--font-sans);
-    letter-spacing: -0.011em;
+    letter-spacing: 0;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     transition:
@@ -103,7 +118,7 @@
   h2,
   h3 {
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.015em;
     color: var(--color-ink-deep);
   }
   :focus-visible {
@@ -124,29 +139,29 @@
 }
 
 @layer components {
-  /* Buttons: pills. Solid = primary, tinted = secondary, outline = ghost */
+  /* Buttons: square-ish. Solid = primary, tinted = secondary, outline = ghost */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary/25 transition hover:bg-primary-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-disabled disabled:shadow-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-deep disabled:cursor-not-allowed disabled:bg-disabled;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary-soft px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary/15 active:scale-[0.98] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary-soft px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary/15 disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-hairline bg-surface px-5 py-2.5 text-sm font-semibold text-ink-deep transition hover:bg-surface-soft active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-hairline bg-surface px-5 py-2.5 text-sm font-semibold text-ink-deep transition hover:bg-surface-soft;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-critical-soft px-5 py-2.5 text-sm font-semibold text-critical transition hover:bg-critical/15 active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-critical-soft px-5 py-2.5 text-sm font-semibold text-critical transition hover:bg-critical/15;
   }
   .btn-compact {
     @apply px-4 py-1.5;
   }
   .icon-btn {
-    @apply inline-flex h-10 w-10 items-center justify-center rounded-full text-steel transition hover:bg-surface-soft hover:text-ink-deep;
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-md text-steel transition hover:bg-surface-soft hover:text-ink-deep;
   }
 
-  /* Pill tabs (inactive / active) */
+  /* Chip tabs (inactive / active) */
   .pill-tab {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft;
+    @apply inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface px-3.5 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft;
   }
   .pill-tab-active {
     @apply border-primary bg-primary text-white;
@@ -157,10 +172,10 @@
 
   /* Inputs */
   .input {
-    @apply h-11 w-full rounded-xl border border-hairline bg-surface px-3.5 text-base text-ink-deep outline-none transition placeholder:text-stone focus:border-primary focus:ring-4 focus:ring-primary/15;
+    @apply h-11 w-full rounded-md border border-hairline bg-surface px-3.5 text-base text-ink-deep outline-none transition placeholder:text-stone focus:border-primary focus:ring-2 focus:ring-primary/20;
   }
   .search-pill {
-    @apply h-10 w-full rounded-full border border-transparent bg-surface-soft px-5 text-sm text-ink-deep outline-none transition placeholder:text-stone focus:border-primary/40 focus:bg-surface focus:ring-4 focus:ring-primary/15;
+    @apply h-10 w-full rounded-md border border-hairline bg-surface px-4 text-sm text-ink-deep outline-none transition placeholder:text-stone focus:border-primary focus:ring-2 focus:ring-primary/20;
   }
   .label {
     @apply mb-1.5 block text-sm font-semibold text-charcoal;
@@ -168,21 +183,21 @@
 
   /* Cards */
   .card {
-    @apply rounded-3xl border border-hairline-soft bg-surface shadow-[0_1px_2px_rgb(18_18_24/0.03)];
+    @apply rounded-lg border border-hairline bg-surface;
   }
 
   /* Page heading used across list pages */
   .page-title {
-    @apply text-3xl font-bold tracking-tight text-ink-deep md:text-4xl;
+    @apply text-2xl font-bold tracking-tight text-ink-deep md:text-3xl;
   }
 
   .avatar {
-    @apply shrink-0 rounded-full bg-surface-soft object-cover ring-2 ring-surface;
+    @apply shrink-0 rounded-avatar bg-surface-soft object-cover ring-2 ring-surface;
   }
 
   /* Error / info banners */
   .alert-error {
-    @apply flex items-start gap-2 rounded-xl bg-critical-soft px-3.5 py-2.5 text-sm font-medium text-critical;
+    @apply flex items-start gap-2 rounded-md bg-critical-soft px-3.5 py-2.5 text-sm font-medium text-critical;
   }
 }
 
@@ -286,6 +301,15 @@
 }
 .animate-float {
   animation: float-card 7s ease-in-out infinite;
+}
+
+/* Section label: small caps heading used in side panels */
+.panel-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-steel);
 }
 
 /* Space for the mobile bottom tab bar */

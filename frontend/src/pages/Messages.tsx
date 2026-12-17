@@ -176,13 +176,13 @@ export default function Messages() {
   const showChat = !!selectedConversationId;
 
   return (
-    <div className="flex h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] w-full overflow-hidden bg-surface md:h-dvh md:max-w-[960px] md:border-x md:border-hairline-soft">
+    <div className="flex h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] w-full overflow-hidden bg-surface md:my-5 md:h-[calc(100dvh-100px)] md:max-w-[960px] md:rounded-lg md:border md:border-hairline">
       {/* Conversation list */}
       <div
         className={`${showChat ? "hidden md:flex" : "flex"} w-full flex-col border-r border-hairline-soft bg-surface md:w-[340px] md:shrink-0`}
       >
         <div className="flex min-h-14 items-center border-b border-hairline-soft px-4">
-          <h1 className="text-xl font-extrabold">Messages</h1>
+          <h1 className="text-xl font-bold">Messages</h1>
         </div>
 
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
@@ -198,7 +198,7 @@ export default function Messages() {
                     onClick={() => startConversation(u.followingId)}
                     className="flex shrink-0 flex-col items-center gap-1.5"
                   >
-                    <span className="rounded-full p-0.5 ring-2 ring-primary/30 transition hover:ring-primary">
+                    <span className="rounded-avatar p-0.5 ring-2 ring-primary/30 transition hover:ring-primary">
                       <Avatar src={u.profilePic} name={u.username} size={52} />
                     </span>
                     <span className="max-w-14 truncate text-center text-xs text-charcoal">
@@ -226,7 +226,7 @@ export default function Messages() {
                   <button
                     key={conv.id}
                     onClick={() => setSelectedConversationId(conv.id)}
-                    className={`flex items-center gap-3 rounded-2xl p-3 text-left transition-colors ${
+                    className={`flex items-center gap-3 rounded-lg p-3 text-left transition-colors ${
                       selectedConversationId === conv.id
                         ? "bg-surface-soft"
                         : "hover:bg-surface-soft"
@@ -311,7 +311,7 @@ export default function Messages() {
                   >
                     <div
                       title={new Date(msg.createdAt).toLocaleString()}
-                      className={`max-w-[75%] rounded-3xl px-4 py-2.5 text-sm shadow-sm ${
+                      className={`max-w-[75%] rounded-lg px-4 py-2.5 text-sm shadow-sm ${
                         isMe
                           ? "rounded-br-md bg-gradient-to-br from-primary to-primary-deep text-white"
                           : "rounded-bl-md bg-surface-soft text-ink-deep"
@@ -351,7 +351,7 @@ export default function Messages() {
           </>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary-soft text-primary-deep">
+            <span className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary-soft text-primary-deep">
               <MessageCircle size={30} />
             </span>
             <h2 className="text-xl font-bold">Your messages</h2>

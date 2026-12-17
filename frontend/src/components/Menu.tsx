@@ -56,7 +56,7 @@ export default function Menu({
       {open && (
         <div
           role="menu"
-          className={`animate-pop-in absolute z-40 min-w-48 overflow-hidden rounded-2xl border border-hairline-soft bg-surface p-1.5 shadow-float ${
+          className={`animate-pop-in absolute z-40 min-w-48 overflow-hidden rounded-lg border border-hairline-soft bg-surface p-1.5 shadow-float ${
             align === "right" ? "right-0" : "left-0"
           } ${placement === "below" ? "top-full mt-1" : "bottom-full mb-2"}`}
         >
@@ -70,7 +70,7 @@ export default function Menu({
                 setOpen(false);
                 item.onSelect();
               }}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] font-semibold transition ${
+              className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[15px] font-semibold transition ${
                 item.danger
                   ? "text-critical hover:bg-critical-soft"
                   : "text-ink hover:bg-surface-soft"

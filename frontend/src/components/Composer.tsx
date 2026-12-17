@@ -184,7 +184,7 @@ export default function Composer({
             <img
               src={imagePreview}
               alt="Selected image"
-              className="max-h-80 w-full rounded-2xl border border-hairline-soft object-cover"
+              className="max-h-80 w-full rounded-lg border border-hairline-soft object-cover"
             />
             <button
               type="button"

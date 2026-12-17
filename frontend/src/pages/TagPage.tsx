@@ -26,7 +26,7 @@ export default function TagPage() {
         </p>
       ) : list.posts.length === 0 ? (
         <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep">
+          <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary-soft text-primary-deep">
             <Hash size={26} />
           </span>
           <h2 className="text-xl font-bold">No posts with #{tag} yet</h2>
@@ -36,7 +36,12 @@ export default function TagPage() {
         </div>
       ) : (
         list.posts.map((post) => (
-          <PostCard key={post.id} post={post} currentUserId={user?.userId} />
+          <PostCard
+            key={post.id}
+            post={post}
+            currentUserId={user?.userId}
+            bare
+          />
         ))
       )}
       <FeedEnd

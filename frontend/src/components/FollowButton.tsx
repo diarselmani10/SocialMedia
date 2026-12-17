@@ -50,7 +50,7 @@ export default function FollowButton({
       type="button"
       onClick={() => follow.mutate(userId)}
       disabled={isSending}
-      className={`btn-primary shrink-0 ${compact ? "btn-compact" : ""} bg-ink-deep text-canvas shadow-none hover:bg-charcoal dark:text-canvas`}
+      className={`btn-ghost shrink-0 ${compact ? "btn-compact" : ""} border-primary text-primary-deep hover:bg-primary-soft`}
     >
       {!compact && <UserPlus size={17} />}
       {isSending ? "…" : "Follow"}

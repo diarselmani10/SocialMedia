@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role="status"
-            className="animate-toast-in flex items-center gap-2 rounded-full bg-ink-deep px-4 py-2.5 text-sm font-semibold text-canvas shadow-float"
+            className="animate-toast-in flex items-center gap-2 rounded-md bg-ink-deep px-4 py-2.5 text-sm font-semibold text-canvas shadow-float"
           >
             {t.tone === "success" ? (
               <CheckCircle2 size={17} className="text-success" />

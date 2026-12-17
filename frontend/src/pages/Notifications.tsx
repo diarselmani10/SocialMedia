@@ -113,7 +113,7 @@ function NotificationRow({
         <img
           src={optimizeCloudinaryUrl(n.postImageUrl, 96, 96)}
           alt=""
-          className="h-12 w-12 shrink-0 rounded-xl border border-hairline-soft object-cover"
+          className="h-12 w-12 shrink-0 rounded-md border border-hairline-soft object-cover"
           onError={(e) => e.currentTarget.classList.add("hidden")}
         />
       )}
@@ -151,13 +151,13 @@ function RequestsTab() {
 
   if (isLoading)
     return (
-      <div className="m-4 h-16 animate-pulse rounded-2xl bg-surface-soft" />
+      <div className="m-4 h-16 animate-pulse rounded-lg bg-surface-soft" />
     );
 
   if (requests.length === 0)
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep">
+        <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary-soft text-primary-deep">
           <UserPlus size={26} />
         </span>
         <h2 className="text-xl font-bold">No follow requests</h2>
@@ -271,7 +271,7 @@ export default function Notifications() {
         </div>
       ) : notifications.length === 0 ? (
         <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-deep">
+          <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary-soft text-primary-deep">
             <Bell size={26} />
           </span>
           <h2 className="text-xl font-bold">Nothing to see here — yet</h2>
