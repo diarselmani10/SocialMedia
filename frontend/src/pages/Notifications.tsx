@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Heart, MessageCircle, UserCheck, UserPlus } from "lucide-react";
@@ -220,25 +219,20 @@ export default function Notifications() {
   const queryClient = useQueryClient();
   const counts = useNavCounts();
 
-  const {
-    data: notifications = [],
-    isLoading,
-    isSuccess,
-  } = useQuery<AppNotification[]>({
+  // Loading the list also marks it read on the server. The list keeps the
+  // isRead flags it was fetched with, so new items stay highlighted for this
+  // visit and look normal next time.
+  const { data: notifications = [], isLoading } = useQuery<AppNotification[]>({
     queryKey: ["notifications"],
-    queryFn: async () => (await api.get("/notifications")).data,
+    queryFn: async () => {
+      const list: AppNotification[] = (await api.get("/notifications")).data;
+      if (list.some((n) => !n.isRead)) {
+        await api.patch("/notifications/read");
+        queryClient.setQueryData(["unreadNotifications"], 0);
+      }
+      return list;
+    },
   });
-
-  // Opening the page marks everything read. The list isn't refetched, so new items
-  // stay highlighted for this visit and look normal next time.
-  const { mutate: markAllRead } = useMutation({
-    mutationFn: () => api.patch("/notifications/read"),
-    onSuccess: () => queryClient.setQueryData(["unreadNotifications"], 0),
-  });
-  const hasUnread = notifications.some((n) => !n.isRead);
-  useEffect(() => {
-    if (isSuccess && hasUnread) markAllRead();
-  }, [isSuccess, hasUnread, markAllRead]);
 
   return (
     <Page

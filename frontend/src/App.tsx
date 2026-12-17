@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter as Router,
   Navigate,
@@ -9,17 +10,19 @@ import { ToastProvider } from "./context/ToastContext";
 import ProtectedRoute from "./helpers/ProtectedRoutes";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Explore from "./pages/Explore";
-import Notifications from "./pages/Notifications";
-import Messages from "./pages/Messages";
-import ProfilePage from "./pages/ProfilePage";
-import PostDetail from "./pages/PostDetail";
-import TagPage from "./pages/TagPage";
-import Connections from "./pages/Connections";
-import MentionRedirect from "./pages/MentionRedirect";
-import NotFound from "./pages/NotFound";
+import { pages } from "./routes";
+
+const Explore = lazy(pages.explore);
+const Notifications = lazy(pages.notifications);
+const Messages = lazy(pages.messages);
+const ProfilePage = lazy(pages.profile);
+const PostDetail = lazy(pages.post);
+const TagPage = lazy(pages.tag);
+const Connections = lazy(pages.connections);
+const MentionRedirect = lazy(pages.mention);
+const NotFound = lazy(pages.notFound);
+const Login = lazy(pages.login);
+const Register = lazy(pages.register);
 
 function App() {
   return (
@@ -66,8 +69,22 @@ function App() {
               <Route path="*" element={<NotFound />} />
             </Route>
 
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+            <Route
+              path="/login"
+              element={
+                <Suspense fallback={null}>
+                  <Login />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <Suspense fallback={null}>
+                  <Register />
+                </Suspense>
+              }
+            />
           </Routes>
         </Router>
       </ToastProvider>

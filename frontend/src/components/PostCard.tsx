@@ -7,7 +7,6 @@ import {
   MessageCircle,
   MoreHorizontal,
   Pencil,
-  Send,
   Trash2,
   UserRound,
 } from "lucide-react";
@@ -291,14 +290,6 @@ export default function PostCard({
         <MessageCircle size={20} strokeWidth={2} />
         {post.commentsCount > 0 && post.commentsCount.toLocaleString()}
       </Link>
-      <button
-        type="button"
-        onClick={share}
-        aria-label="Share post"
-        className={`${actionClass} text-charcoal`}
-      >
-        <Send size={19} strokeWidth={2} />
-      </button>
     </div>
   );
 

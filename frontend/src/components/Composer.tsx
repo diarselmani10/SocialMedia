@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import api from "../Api";
@@ -84,24 +84,24 @@ export default function Composer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Grow the textarea with its content.
-  useEffect(() => {
-    const el = textareaRef.current;
+  // Grow the textarea with its content (done while typing, no effect needed).
+  const grow = (el: HTMLTextAreaElement | null) => {
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 400)}px`;
-  }, [content]);
+  };
 
-  useEffect(() => {
-    return () => {
-      if (imagePreview) URL.revokeObjectURL(imagePreview);
-    };
-  }, [imagePreview]);
+  // Swap the attached photo, freeing the old preview's memory.
+  const setImage = (file: File | null) => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    setImageFile(file);
+    setImagePreview(file ? URL.createObjectURL(file) : null);
+  };
 
   const reset = () => {
     setContent("");
-    setImageFile(null);
-    setImagePreview(null);
+    setImage(null);
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
     if (fileRef.current) fileRef.current.value = "";
   };
 
@@ -169,7 +169,10 @@ export default function Composer({
           rows={expanded ? 3 : 1}
           value={content}
           onFocus={() => setFocused(true)}
-          onChange={(e) => setContent(e.target.value)}
+          onChange={(e) => {
+            setContent(e.target.value);
+            grow(e.target);
+          }}
           onKeyDown={(e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canPost)
               postMutation.mutate();
@@ -189,8 +192,7 @@ export default function Composer({
             <button
               type="button"
               onClick={() => {
-                setImageFile(null);
-                setImagePreview(null);
+                setImage(null);
                 if (fileRef.current) fileRef.current.value = "";
               }}
               aria-label="Remove image"
@@ -222,8 +224,7 @@ export default function Composer({
                       e.target.value = "";
                       return;
                     }
-                    setImageFile(file);
-                    setImagePreview(file ? URL.createObjectURL(file) : null);
+                    setImage(file);
                   }}
                 />
               </label>

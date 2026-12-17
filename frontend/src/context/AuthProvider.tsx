@@ -1,12 +1,14 @@
-import { useState, useEffect } from "react";
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { AuthContext } from "./AuthContext.js";
 import type { AuthContextType, DecodedToken, User } from "../types/Auth.ts";
 import { refreshAccessToken } from "../Api";
 import { setAccessToken } from "../tokenStore";
 import { API_ORIGIN } from "../apiBase";
+
+const SESSION_KEY = ["session"] as const;
 
 function userFromToken(token: string): User {
   const decoded: DecodedToken = jwtDecode(token);
@@ -18,30 +20,45 @@ function userFromToken(token: string): User {
   };
 }
 
+/**
+ * The access token is kept in memory only, so on page load we ask the server
+ * for a fresh one using the httpOnly refresh cookie. The signed-in user lives
+ * in the query cache under ["session"]; login and logout just write to it.
+ */
+async function restoreSession(): Promise<User | null> {
+  try {
+    return userFromToken(await refreshAccessToken());
+  } catch {
+    // No valid refresh cookie: the user simply isn't logged in.
+    setAccessToken(null);
+    return null;
+  }
+}
+
 export default function AuthProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [user, setUser] = useState<User | null>(null);
-  // The access token is kept in memory only, so on every page load we ask the
-  // server for a fresh one using the httpOnly refresh cookie.
-  const [loading, setLoading] = useState<boolean>(true);
+  const queryClient = useQueryClient();
+
+  const { data: user = null, isPending } = useQuery({
+    queryKey: SESSION_KEY,
+    queryFn: restoreSession,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  const setUser = (next: User | null) =>
+    queryClient.setQueryData<User | null>(SESSION_KEY, next);
 
   const login = (token: string) => {
     setAccessToken(token);
     setUser(userFromToken(token));
   };
-
-  useEffect(() => {
-    refreshAccessToken()
-      .then((token) => setUser(userFromToken(token)))
-      .catch(() => {
-        // No valid refresh cookie — the user simply isn't logged in.
-        setAccessToken(null);
-      })
-      .finally(() => setLoading(false));
-  }, []);
 
   const logout = async () => {
     try {
@@ -55,10 +72,20 @@ export default function AuthProvider({
     } finally {
       setAccessToken(null);
       setUser(null);
+      // Drop everything else cached for this account (feeds, messages, profiles).
+      queryClient.removeQueries({
+        predicate: (q) => q.queryKey[0] !== SESSION_KEY[0],
+      });
     }
   };
 
-  const value: AuthContextType = { user, login, logout, setUser, loading };
+  const value: AuthContextType = {
+    user,
+    login,
+    logout,
+    setUser,
+    loading: isPending,
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useDismiss } from "../hooks/useDismiss";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Hash, Search } from "lucide-react";
@@ -23,17 +24,17 @@ export default function SearchBox({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(query.trim()), 250);
-    return () => clearTimeout(timer);
-  }, [query]);
+  const timer = useRef<number | undefined>(undefined);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, open, close);
 
-  useEffect(() => {
-    const onDown = (e: MouseEvent) =>
-      !ref.current?.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, []);
+  // Search 250 ms after the last keystroke, not on every key.
+  const onType = (value: string) => {
+    setQuery(value);
+    setOpen(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setDebounced(value.trim()), 250);
+  };
 
   const userQuery = debounced.replace(/^[@#]/, "");
   const { data: users = [] } = useQuery<SearchUser[]>({
@@ -62,11 +63,9 @@ export default function SearchBox({
         type="search"
         autoFocus={autoFocus}
         value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setOpen(true);
-        }}
+        onChange={(e) => onType(e.target.value)}
         onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && query.trim().startsWith("#")) goToTag();
           if (e.key === "Escape") setOpen(false);

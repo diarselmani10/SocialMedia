@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Link,
   useNavigate,
@@ -87,13 +87,6 @@ function EditProfileModal({
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
-  useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview);
-    },
-    [preview],
-  );
-
   const save = useMutation({
     mutationFn: async () => {
       let profilePic = profile.profilePic;
@@ -166,6 +159,7 @@ function EditProfileModal({
             className="sr-only"
             onChange={(e) => {
               const f = e.target.files?.[0] ?? null;
+              if (preview) URL.revokeObjectURL(preview);
               setFile(f);
               setPreview(f ? URL.createObjectURL(f) : null);
             }}

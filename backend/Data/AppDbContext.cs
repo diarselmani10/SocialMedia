@@ -81,6 +81,24 @@ namespace backend.Data
             modelBuilder.Entity<Follow>()
                 .HasIndex(f => new { f.FollowerId, f.FollowingId })
                 .IsUnique();
+
+            // Feeds page newest-first by (CreatedAt, Id). Without these, every feed
+            // request sorted the whole Posts table.
+            modelBuilder.Entity<Post>()
+                .HasIndex(p => new { p.CreatedAt, p.Id })
+                .IsDescending();
+            modelBuilder.Entity<Post>()
+                .HasIndex(p => new { p.UserId, p.CreatedAt, p.Id })
+                .IsDescending(false, true, true);
+
+            // A conversation's messages, in order.
+            modelBuilder.Entity<Message>()
+                .HasIndex(m => new { m.ConversationId, m.CreatedAt });
+
+            // Every token refresh looks up the token by its hash.
+            modelBuilder.Entity<RefreshToken>()
+                .HasIndex(t => t.TokenHash)
+                .IsUnique();
         }
     }
 }
