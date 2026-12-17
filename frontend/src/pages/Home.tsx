@@ -7,8 +7,9 @@ import PostSkeleton from "../components/PostSkeleton";
 import SuggestionsCarousel from "../components/SuggestionsCarousel";
 import Moments from "../components/Moments";
 import HomeAside from "../components/HomeAside";
+import HomeLeft from "../components/HomeLeft";
 import AccountMenu from "../components/AccountMenu";
-import { LogoMark } from "../components/Logo";
+import { LogoMark, Wordmark } from "../components/Logo";
 import { usePostList } from "../hooks/usePostList";
 import { useAuth } from "../context/useAuth";
 import { useQuery } from "@tanstack/react-query";
@@ -46,7 +47,7 @@ export default function Home() {
     <div
       role="tablist"
       aria-label="Feed"
-      className="inline-flex rounded-full bg-surface-soft p-1"
+      className="flex gap-6 border-b border-hairline px-4 sm:px-1"
     >
       {FEEDS.map((f) => (
         <button
@@ -59,10 +60,10 @@ export default function Home() {
             });
             window.scrollTo({ top: 0 });
           }}
-          className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+          className={`py-2.5 text-sm transition ${
             feed === f.id
-              ? "bg-surface text-ink-deep shadow-sm"
-              : "text-steel hover:text-ink-deep"
+              ? "font-bold text-ink-deep shadow-[inset_0_-2px_0_var(--color-primary)]"
+              : "font-medium text-steel hover:text-ink-deep"
           }`}
         >
           {f.label}
@@ -72,27 +73,29 @@ export default function Home() {
   );
 
   return (
-    <div className="flex w-full justify-center gap-16 lg:justify-start lg:pl-10 xl:pl-20">
-      <div className="w-full min-w-0 max-w-[470px]">
-        {/* Phone header: wordmark + account */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-hairline-soft bg-canvas/90 px-4 backdrop-blur-xl md:hidden">
-          <span className="flex items-center gap-2 font-display text-[22px] font-extrabold tracking-[-0.03em] text-ink-deep">
-            <LogoMark size={28} />
-            SocialMedia
+    <div className="flex w-full justify-center gap-6">
+      <HomeLeft />
+      <div className="w-full min-w-0 max-w-[600px] sm:pt-5">
+        {/* Phone header: navy bar with the wordmark + account */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-bar px-4 md:hidden">
+          <span className="flex items-center gap-2.5">
+            <LogoMark size={26} />
+            <Wordmark light />
           </span>
-          <AccountMenu variant="header" />
+          <AccountMenu variant="bar" />
         </header>
 
-        <div className="hidden pt-6 sm:block" />
-        <Moments posts={moments} myId={myId} />
-
-        <div className="flex items-center justify-between px-4 py-3 sm:px-0">
-          {feedSwitch}
-        </div>
-
-        <div className="mb-2 hidden rounded-2xl border border-hairline-soft bg-surface px-4 py-3 transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15 sm:block">
+        <div className="mb-4 hidden rounded-lg border border-hairline bg-surface px-4 py-3 transition focus-within:border-primary sm:block">
           <Composer compact />
         </div>
+
+        {moments.length > 0 && (
+          <div className="border-b border-hairline-soft bg-surface sm:mb-4 sm:rounded-lg sm:border sm:border-hairline sm:px-4">
+            <Moments posts={moments} myId={myId} />
+          </div>
+        )}
+
+        <div className="bg-surface sm:mb-4 sm:bg-transparent">{feedSwitch}</div>
 
         {list.isLoading ? (
           <PostSkeleton count={3} />
@@ -103,7 +106,7 @@ export default function Home() {
         ) : list.posts.length === 0 ? (
           feed === "following" ? (
             <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink-deep text-ink-deep">
+              <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
                 <Camera size={30} strokeWidth={1.6} />
               </span>
               <h2 className="font-display text-2xl font-bold tracking-tight">

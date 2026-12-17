@@ -19,7 +19,7 @@ const THEMES: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
 export default function AccountMenu({
   variant,
 }: {
-  variant: "sidebar" | "header";
+  variant: "sidebar" | "header" | "bar";
 }) {
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -57,8 +57,8 @@ export default function AccountMenu({
         aria-label="Account menu"
         className={
           variant === "sidebar"
-            ? "flex w-full items-center gap-3 rounded-full p-2 text-left transition hover:bg-surface-soft xl:pr-4"
-            : "flex rounded-full"
+            ? "flex w-full items-center gap-3 rounded-md p-2 text-left transition hover:bg-surface-soft xl:pr-4"
+            : "flex rounded-avatar ring-offset-2 ring-offset-bar focus-visible:ring-2 focus-visible:ring-primary"
         }
       >
         <Avatar
@@ -81,10 +81,12 @@ export default function AccountMenu({
       {open && (
         <div
           role="menu"
-          className={`animate-pop-in absolute z-50 w-64 rounded-2xl border border-hairline-soft bg-surface p-2 shadow-float ${
+          className={`animate-pop-in absolute z-50 w-64 rounded-lg border border-hairline-soft bg-surface p-2 shadow-float ${
             variant === "sidebar"
               ? "bottom-full left-0 mb-2"
-              : "left-0 top-full mt-2"
+              : variant === "bar"
+                ? "right-0 top-full mt-2"
+                : "left-0 top-full mt-2"
           }`}
         >
           <button
@@ -93,7 +95,7 @@ export default function AccountMenu({
               setOpen(false);
               navigate("/myprofile");
             }}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-ink transition hover:bg-surface-soft"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-semibold text-ink transition hover:bg-surface-soft"
           >
             <UserRound size={18} /> View profile
           </button>
@@ -106,7 +108,7 @@ export default function AccountMenu({
               role="menuitemradio"
               aria-checked={preference === value}
               onClick={() => setTheme(value)}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-ink transition hover:bg-surface-soft"
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-semibold text-ink transition hover:bg-surface-soft"
             >
               <Icon size={18} />
               <span className="flex-1 text-left">{label}</span>
@@ -119,7 +121,7 @@ export default function AccountMenu({
           <button
             role="menuitem"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-critical transition hover:bg-critical-soft"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-semibold text-critical transition hover:bg-critical-soft"
           >
             <LogOut size={18} /> Log out @{username}
           </button>

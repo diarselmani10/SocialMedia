@@ -1,12 +1,13 @@
-// Deterministic gradient per username, so people without a photo stay recognisable.
+// Deterministic colour per username, so people without a photo stay recognisable.
+// Deep, muted tones that sit well next to the navy bar.
 const GRADIENTS = [
-  "from-[#1d7cf2] to-[#ff5a7a]",
-  "from-[#00b4d8] to-[#1d4ed8]",
-  "from-[#ff8a5c] to-[#ff5a7a]",
-  "from-[#10b981] to-[#06b6d4]",
-  "from-[#f59e0b] to-[#ef4444]",
-  "from-[#f43f5e] to-[#fb923c]",
-  "from-[#3b82f6] to-[#22d3ee]",
+  "from-[#1e40af] to-[#1e3a8a]",
+  "from-[#0f766e] to-[#115e59]",
+  "from-[#4338ca] to-[#3730a3]",
+  "from-[#9f1239] to-[#881337]",
+  "from-[#3f6212] to-[#365314]",
+  "from-[#334155] to-[#1e293b]",
+  "from-[#9a3412] to-[#7c2d12]",
 ];
 
 export function gradientFor(name: string): string {

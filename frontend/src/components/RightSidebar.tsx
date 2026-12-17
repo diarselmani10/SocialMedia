@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
-import { TrendingUp } from "lucide-react";
 import Avatar from "./Avatar";
-import SearchBox from "./SearchBox";
 import FollowButton from "./FollowButton";
 import { useSuggestions, useTrendingTags } from "../hooks/useSuggestions";
 
@@ -10,11 +8,11 @@ export function TrendingList({ limit = 6 }: { limit?: number }) {
 
   if (isLoading)
     return (
-      <div className="space-y-3 px-5 pb-5">
+      <div className="space-y-3 px-4 pb-4">
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className="h-9 animate-pulse rounded-xl bg-surface-soft"
+            className="h-9 animate-pulse rounded-md bg-surface-soft"
           />
         ))}
       </div>
@@ -22,7 +20,7 @@ export function TrendingList({ limit = 6 }: { limit?: number }) {
 
   if (tags.length === 0)
     return (
-      <p className="px-5 pb-5 text-sm text-steel">
+      <p className="px-4 pb-4 text-sm text-steel">
         Nothing trending yet. Add a hashtag like{" "}
         <span className="font-semibold text-primary-deep">#hello</span> to your
         next post.
@@ -35,13 +33,13 @@ export function TrendingList({ limit = 6 }: { limit?: number }) {
         <li key={t.tag}>
           <Link
             to={`/tag/${encodeURIComponent(t.tag)}`}
-            className="flex items-baseline gap-3 px-5 py-2.5 transition hover:bg-surface-soft"
+            className="flex items-baseline gap-3 px-4 py-2 transition hover:bg-surface-soft"
           >
-            <span className="w-4 shrink-0 text-right text-sm text-stone">
-              {i + 1}.
+            <span className="w-6 shrink-0 text-sm font-bold tabular-nums text-stone">
+              {String(i + 1).padStart(2, "0")}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-[15px] font-bold text-ink-deep">
+              <span className="block truncate text-[15px] font-semibold text-ink-deep">
                 #{t.tag}
               </span>
               <span className="block text-[13px] text-stone">
@@ -65,29 +63,23 @@ export default function RightSidebar({
   const { data: suggestions = [] } = useSuggestions();
 
   return (
-    <aside className="hidden w-[320px] shrink-0 pl-6 lg:block xl:w-[350px] xl:pl-8">
-      <div className="sticky top-0 space-y-4 pb-6 pt-2">
-        <SearchBox />
-
+    <aside className="hidden w-[300px] shrink-0 pl-6 lg:block">
+      <div className="sticky top-[60px] space-y-4 py-5">
         {!hideTrending && (
-          <section className="overflow-hidden rounded-3xl border border-hairline-soft bg-surface">
-            <h2 className="flex items-center gap-2 px-5 pb-2 pt-4 text-lg font-extrabold">
-              <TrendingUp size={19} className="text-primary" /> Trending
-            </h2>
+          <section className="overflow-hidden rounded-lg border border-hairline bg-surface">
+            <h2 className="panel-label px-4 pb-1.5 pt-4">Trending this week</h2>
             <TrendingList />
           </section>
         )}
 
         {suggestions.length > 0 && (
-          <section className="overflow-hidden rounded-3xl border border-hairline-soft bg-surface">
-            <h2 className="px-5 pb-1 pt-4 text-lg font-extrabold">
-              Who to follow
-            </h2>
+          <section className="overflow-hidden rounded-lg border border-hairline bg-surface">
+            <h2 className="panel-label px-4 pb-1.5 pt-4">Who to follow</h2>
             <ul>
               {suggestions.slice(0, hideTrending ? 6 : 3).map((person) => (
                 <li
                   key={person.id}
-                  className="flex items-center gap-3 px-5 py-2.5"
+                  className="flex items-center gap-3 px-4 py-2.5"
                 >
                   <Link to={`/user/${person.id}`} className="shrink-0">
                     <Avatar
@@ -99,7 +91,7 @@ export default function RightSidebar({
                   <div className="min-w-0 flex-1">
                     <Link
                       to={`/user/${person.id}`}
-                      className="block truncate text-[15px] font-bold text-ink-deep hover:underline"
+                      className="block truncate text-[15px] font-semibold text-ink-deep hover:underline"
                     >
                       {person.username}
                     </Link>
@@ -120,15 +112,15 @@ export default function RightSidebar({
             </ul>
             <Link
               to="/explore?tab=people"
-              className="block px-5 py-3.5 text-[15px] font-semibold text-primary-deep transition hover:bg-surface-soft"
+              className="block border-t border-hairline-soft px-4 py-3 text-sm font-semibold text-primary-deep transition hover:bg-surface-soft"
             >
               Show more
             </Link>
           </section>
         )}
 
-        <p className="px-4 text-xs text-stone">
-          © {new Date().getFullYear()} SocialMedia
+        <p className="px-1 text-xs text-stone">
+          © {new Date().getFullYear()} socialmedia
         </p>
       </div>
     </aside>

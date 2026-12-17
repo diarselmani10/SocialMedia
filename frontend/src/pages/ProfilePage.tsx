@@ -128,7 +128,7 @@ function EditProfileModal({
         <button
           onClick={() => save.mutate()}
           disabled={save.isPending || bio.length > 300}
-          className="btn-primary btn-compact bg-ink-deep text-canvas shadow-none hover:bg-charcoal dark:text-canvas"
+          className="btn-primary btn-compact"
         >
           {save.isPending ? (
             <Loader2 size={16} className="animate-spin" />
@@ -142,12 +142,12 @@ function EditProfileModal({
         className={`h-28 bg-gradient-to-br ${gradientFor(profile.username)}`}
       />
       <div className="px-4 pb-6">
-        <label className="relative -mt-12 inline-block cursor-pointer rounded-full ring-4 ring-surface">
+        <label className="relative -mt-12 inline-block cursor-pointer rounded-avatar ring-4 ring-surface">
           {preview ? (
             <img
               src={preview}
               alt=""
-              className="h-24 w-24 rounded-full object-cover"
+              className="h-24 w-24 rounded-avatar object-cover"
             />
           ) : (
             <Avatar
@@ -156,7 +156,7 @@ function EditProfileModal({
               size={96}
             />
           )}
-          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/35 text-white transition hover:bg-black/50">
+          <span className="absolute inset-0 flex items-center justify-center rounded-avatar bg-black/35 text-white transition hover:bg-black/50">
             <Camera size={24} />
           </span>
           <span className="sr-only">Change profile photo</span>
@@ -189,7 +189,7 @@ function EditProfileModal({
           {bio.length}/300
         </p>
 
-        <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-hairline-soft p-4">
+        <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-lg border border-hairline-soft p-4">
           <input
             type="checkbox"
             checked={isPrivate}
@@ -291,7 +291,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
 
   // Phone top bar: back (or account menu on your own profile) + username.
   const topBar = (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-hairline-soft bg-canvas/90 px-4 backdrop-blur-xl md:hidden">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-hairline-soft bg-surface px-4 md:hidden">
       {own ? (
         <AccountMenu variant="header" />
       ) : (
@@ -405,17 +405,20 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
   );
 
   return (
-    <div className="w-full max-w-[935px] lg:pl-8">
+    <div className="w-full max-w-[935px] pb-6">
       {topBar}
 
-      {/* Header: avatar beside name, actions and counts */}
-      <section className="px-4 pt-5 sm:px-8 sm:pt-10">
-        <div className="flex items-center gap-6 sm:items-start sm:gap-16 sm:pl-6">
+      {/* Header: navy band (dark tokens) with avatar, name, actions and counts */}
+      <section
+        data-theme="dark"
+        className="bg-bar px-4 pb-6 pt-5 text-ink sm:mt-5 sm:rounded-lg sm:px-8 sm:pb-8 sm:pt-8"
+      >
+        <div className="flex items-center gap-6 sm:items-start sm:gap-10">
           <span className="hidden sm:block">
             <Avatar
               src={profile.profilePic}
               name={profile.username}
-              size={150}
+              size={128}
             />
           </span>
           <span className="sm:hidden">
@@ -428,7 +431,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
 
           <div className="min-w-0 flex-1 sm:pt-2">
             <div className="hidden flex-wrap items-center gap-3 sm:flex">
-              <h1 className="mr-3 truncate font-display text-[28px] font-bold leading-none tracking-[-0.025em]">
+              <h1 className="mr-3 truncate text-[28px] font-bold leading-none tracking-[-0.02em]">
                 {profile.username}
                 {profile.isPrivate && (
                   <Lock
@@ -473,8 +476,8 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
       </section>
 
       {profile.blockedByYou ? (
-        <div className="mt-6 flex flex-col items-center gap-3 border-t border-hairline-soft px-6 py-14 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink-deep text-ink-deep">
+        <div className="mt-5 flex flex-col items-center gap-3 rounded-lg border border-hairline bg-surface px-6 py-14 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
             <ShieldOff size={28} strokeWidth={1.6} />
           </span>
           <h2 className="font-display text-2xl font-bold">
@@ -486,8 +489,8 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
           </p>
         </div>
       ) : !canSeePosts ? (
-        <div className="mt-6 flex flex-col items-center gap-3 border-t border-hairline-soft px-6 py-14 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink-deep text-ink-deep">
+        <div className="mt-5 flex flex-col items-center gap-3 rounded-lg border border-hairline bg-surface px-6 py-14 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
             <Lock size={28} strokeWidth={1.6} />
           </span>
           <h2 className="font-display text-2xl font-bold">
@@ -504,7 +507,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
           {/* Grid / list switch */}
           <div
             role="tablist"
-            className="mt-6 flex justify-center gap-14 border-t border-hairline-soft sm:mt-10"
+            className="mb-4 flex justify-center gap-14 border-b border-hairline bg-surface sm:mb-5 sm:bg-transparent"
           >
             {TABS.map(({ id: tabId, label, icon: Icon }) => {
               const active = tab === tabId;
@@ -518,10 +521,10 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
                       replace: true,
                     })
                   }
-                  className={`-mt-px flex items-center gap-2 border-t py-3.5 text-sm font-semibold transition ${
+                  className={`-mb-px flex items-center gap-2 border-b-2 py-3.5 text-sm font-semibold transition ${
                     active
-                      ? "border-ink-deep text-ink-deep"
-                      : "border-transparent text-stone hover:text-steel"
+                      ? "border-primary text-ink-deep"
+                      : "border-transparent text-steel hover:text-ink-deep"
                   }`}
                 >
                   <Icon size={16} strokeWidth={2.2} />
@@ -542,7 +545,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
             </div>
           ) : posts.posts.length === 0 ? (
             <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink-deep text-ink-deep">
+              <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
                 <Camera size={30} strokeWidth={1.6} />
               </span>
               <h2 className="font-display text-2xl font-bold">
@@ -555,7 +558,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
               </p>
             </div>
           ) : tab === "grid" ? (
-            <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
+            <div className="grid grid-cols-3 gap-0.5 overflow-hidden sm:gap-1 sm:rounded-lg">
               {posts.posts.map((p) => (
                 <Link
                   key={p.id}
@@ -590,9 +593,14 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
               ))}
             </div>
           ) : (
-            <div className="mx-auto max-w-[470px] pt-2">
+            <div className="mx-auto max-w-[600px] overflow-hidden sm:rounded-lg sm:border sm:border-hairline">
               {posts.posts.map((p) => (
-                <PostCard key={p.id} post={p} currentUserId={user?.userId} />
+                <PostCard
+                  key={p.id}
+                  post={p}
+                  currentUserId={user?.userId}
+                  bare
+                />
               ))}
             </div>
           )}

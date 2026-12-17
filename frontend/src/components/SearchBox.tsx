@@ -11,8 +11,11 @@ const TAG = /^#?([\p{L}\p{N}_]*\p{L}[\p{L}\p{N}_]*)$/u;
 /** Search people by name; "#something" offers the hashtag page. */
 export default function SearchBox({
   autoFocus = false,
+  variant = "page",
 }: {
   autoFocus?: boolean;
+  /** "bar" = dark field for the navy top bar. */
+  variant?: "page" | "bar";
 }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -53,7 +56,7 @@ export default function SearchBox({
     <div ref={ref} className="relative">
       <Search
         size={18}
-        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone"
+        className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${variant === "bar" ? "text-bar-text" : "text-stone"}`}
       />
       <input
         type="search"
@@ -70,16 +73,20 @@ export default function SearchBox({
         }}
         placeholder="Search people or #tags"
         aria-label="Search people or hashtags"
-        className="search-pill h-11 pl-11"
+        className={
+          variant === "bar"
+            ? "h-9 w-full rounded-md border border-bar-line bg-bar-soft pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-bar-text focus:border-primary focus:ring-2 focus:ring-primary/30"
+            : "search-pill h-11 pl-10"
+        }
       />
       {showResults && (
-        <div className="animate-pop-in absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-hairline-soft bg-surface p-1.5 shadow-float">
+        <div className="animate-pop-in absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-lg border border-hairline-soft bg-surface p-1.5 shadow-float">
           {tag && (
             <button
               onClick={goToTag}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-surface-soft"
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition hover:bg-surface-soft"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-primary-deep">
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-soft text-primary-deep">
                 <Hash size={18} />
               </span>
               <span className="text-[15px] font-semibold text-ink-deep">
@@ -92,7 +99,7 @@ export default function SearchBox({
               key={u.id}
               to={`/user/${u.id}`}
               onClick={() => setOpen(false)}
-              className="flex items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-surface-soft"
+              className="flex items-center gap-3 rounded-md px-3 py-2 transition hover:bg-surface-soft"
             >
               <Avatar src={u.profilePic} name={u.username} size={36} />
               <span className="min-w-0">

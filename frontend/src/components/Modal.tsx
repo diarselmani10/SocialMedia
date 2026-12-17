@@ -50,7 +50,7 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="animate-pop-in flex w-full flex-col bg-surface sm:max-w-xl sm:rounded-3xl sm:shadow-float"
+        className="animate-pop-in flex w-full flex-col bg-surface sm:max-w-xl sm:rounded-lg sm:shadow-float"
       >
         <div className="flex items-center gap-2 border-b border-hairline-soft px-3 py-2.5">
           <button

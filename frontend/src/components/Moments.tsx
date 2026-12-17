@@ -164,7 +164,7 @@ function MomentViewer({
           </span>
         </div>
 
-        <div className="flex h-full items-center overflow-hidden bg-black sm:rounded-2xl">
+        <div className="flex h-full items-center overflow-hidden bg-black sm:rounded-lg">
           {post.imageUrl ? (
             <img
               src={optimizeCloudinaryUrl(post.imageUrl, 1080)}
@@ -223,7 +223,7 @@ function MomentViewer({
   );
 }
 
-/** Ring row at the top of the feed. Coral ring = something you haven't seen yet. */
+/** Ring row at the top of the feed. Blue ring = something you have not seen yet. */
 export default function Moments({
   posts,
   myId,
@@ -248,10 +248,7 @@ export default function Moments({
   if (moments.length === 0) return null;
 
   return (
-    <section
-      aria-label="Moments"
-      className="border-b border-hairline-soft py-4 sm:border-0 sm:pb-2"
-    >
+    <section aria-label="Moments" className="py-3.5">
       <ul className="flex gap-4 overflow-x-auto px-4 [scrollbar-width:none] sm:px-0">
         {moments.map((m, i) => {
           const unseen = m.posts.some((p) => !seen.has(p.id));
@@ -264,13 +261,11 @@ export default function Moments({
                 aria-label={`${isMe ? "Your" : `${m.username}'s`} moments${unseen ? ", new" : ""}`}
               >
                 <span
-                  className={`rounded-full p-[2.5px] ${
-                    unseen
-                      ? "bg-[conic-gradient(from_200deg,#ff5a7a,#ffb35a,#1d7cf2,#ff5a7a)]"
-                      : "bg-hairline"
+                  className={`rounded-avatar p-[2.5px] ${
+                    unseen ? "bg-primary" : "bg-hairline"
                   }`}
                 >
-                  <span className="block rounded-full bg-canvas p-[2.5px]">
+                  <span className="block rounded-avatar bg-surface p-[2.5px]">
                     <Avatar src={m.profilePic} name={m.username} size={60} />
                   </span>
                 </span>

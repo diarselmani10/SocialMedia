@@ -169,7 +169,7 @@ export default function Login() {
         {registeredEmail && !isError && (
           <p
             role="status"
-            className="rounded-xl bg-primary-soft px-3.5 py-2.5 text-sm text-ink"
+            className="rounded-md bg-primary-soft px-3.5 py-2.5 text-sm text-ink"
           >
             <strong className="font-semibold">You're signed up.</strong> Log in
             to continue. If you already had an account with this email, log in

@@ -37,12 +37,12 @@ export function Tabs({
           >
             {tab.label}
             {!!tab.count && (
-              <span className="rounded-full bg-accent px-1.5 text-[11px] font-bold text-white">
+              <span className="rounded bg-notice px-1.5 text-[11px] font-bold text-white">
                 {tab.count}
               </span>
             )}
             {isActive && (
-              <span className="absolute bottom-0 left-1/2 h-1 w-14 -translate-x-1/2 rounded-full bg-primary" />
+              <span className="absolute inset-x-3 bottom-0 h-0.5 bg-primary" />
             )}
           </button>
         );
@@ -91,8 +91,8 @@ export default function Page({
 
   return (
     <>
-      <div className="min-h-dvh w-full min-w-0 bg-surface md:max-w-[600px] md:border-x md:border-hairline-soft">
-        <header className="sticky top-0 z-30 border-b border-hairline-soft bg-surface/85 backdrop-blur-xl backdrop-saturate-150">
+      <div className="min-h-dvh w-full min-w-0 bg-surface md:my-5 md:min-h-[calc(100dvh-100px)] md:max-w-[600px] md:self-start md:rounded-lg md:border md:border-hairline">
+        <header className="sticky top-0 z-30 border-b border-hairline-soft bg-surface/95 backdrop-blur-xl md:top-[60px] md:rounded-t-lg">
           <div className="flex min-h-14 items-center gap-3 px-4">
             {back ? (
               <button
@@ -109,7 +109,7 @@ export default function Page({
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-xl font-extrabold leading-tight">
+              <h1 className="truncate text-xl font-bold leading-tight">
                 {title}
               </h1>
               {subtitle && (

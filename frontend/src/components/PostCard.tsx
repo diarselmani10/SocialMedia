@@ -35,12 +35,15 @@ interface PostCardProps {
   variant?: "feed" | "detail";
   /** Kept so older callers still compile; every cached list is updated. */
   queryKey?: unknown;
+  /** Inside an already-framed column (profile, tag page): no card border. */
+  bare?: boolean;
 }
 
 export default function PostCard({
   post,
   currentUserId,
   variant = "feed",
+  bare = false,
 }: PostCardProps) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -56,7 +59,7 @@ export default function PostCard({
     currentUserId != null && post.userId === Number(currentUserId);
   const profileHref = isOwner ? "/myprofile" : `/user/${post.userId}`;
   const postHref = `/post/${post.id}`;
-  // Text-only posts read like a status update; photos get a caption under them.
+  // Text sits above the photo, like a status update with an attachment.
   const textOnly = !post.imageUrl;
 
   // ---- cache helpers: keep every list (feeds, profiles, tags, post page) in sync ----
@@ -190,7 +193,7 @@ export default function PostCard({
   );
 
   const editor = (
-    <div className="px-3 py-3 sm:px-0">
+    <div className="px-4 pb-3">
       <textarea
         className="input h-auto min-h-28 resize-y py-3"
         value={editContent}
@@ -219,14 +222,13 @@ export default function PostCard({
     </div>
   );
 
-  // Photo (caption shown below it) or the text itself for text-only posts.
-  const media = post.imageUrl ? (
+  const photo = post.imageUrl && (
     <button
       type="button"
       onClick={onMediaClick}
       onDoubleClick={onMediaDoubleClick}
       aria-label="Open photo"
-      className="relative block w-full overflow-hidden bg-surface-soft [touch-action:manipulation] sm:rounded-md"
+      className="relative block w-full overflow-hidden bg-surface-soft [touch-action:manipulation]"
     >
       <img
         src={optimizeCloudinaryUrl(post.imageUrl, 1080)}
@@ -237,99 +239,90 @@ export default function PostCard({
       />
       {heartBurst}
     </button>
-  ) : textOnly && post.content ? (
+  );
+
+  const text = post.content && (
     <div
-      onDoubleClick={onMediaDoubleClick}
-      className="relative px-3 pb-1 sm:px-0 [touch-action:manipulation]"
+      onDoubleClick={textOnly ? onMediaDoubleClick : undefined}
+      className="relative px-4 pb-3 [touch-action:manipulation]"
     >
       <RichText
         text={post.content}
-        className={`text-ink ${isDetail ? "text-[19px] leading-relaxed" : "text-[16px] leading-snug"}`}
+        className={`text-ink ${
+          isDetail
+            ? "text-[19px] leading-relaxed"
+            : textOnly
+              ? "text-[17px] leading-relaxed"
+              : "text-[15px] leading-relaxed"
+        }`}
       />
-      {heartBurst}
+      {textOnly && heartBurst}
     </div>
-  ) : null;
+  );
+
+  const actionClass =
+    "flex h-10 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold tabular-nums transition hover:bg-surface-soft";
 
   const actions = (
-    <div className="-ml-2 flex items-center gap-1">
+    <div className="flex items-center gap-0.5 px-2 py-1.5">
       <button
         type="button"
         onClick={toggleLike}
         aria-pressed={post.isLikedByCurrentUser}
-        aria-label={post.isLikedByCurrentUser ? "Unlike" : "Like"}
-        className={`flex h-10 w-10 items-center justify-center rounded-full transition hover:opacity-70 ${
-          post.isLikedByCurrentUser ? "text-accent" : "text-ink-deep"
+        aria-label={`${post.isLikedByCurrentUser ? "Unlike" : "Like"}, ${post.likesCount} ${post.likesCount === 1 ? "like" : "likes"}`}
+        className={`${actionClass} ${
+          post.isLikedByCurrentUser ? "text-accent" : "text-charcoal"
         }`}
       >
         <Heart
-          size={26}
-          strokeWidth={1.9}
+          size={20}
+          strokeWidth={2}
           className={
             post.isLikedByCurrentUser ? "animate-like-pop fill-current" : ""
           }
         />
+        {post.likesCount > 0 && post.likesCount.toLocaleString()}
       </button>
       <Link
         to={postHref}
-        aria-label="Comment"
-        className="flex h-10 w-10 items-center justify-center rounded-full text-ink-deep transition hover:opacity-70"
+        aria-label={`${post.commentsCount} ${post.commentsCount === 1 ? "comment" : "comments"}`}
+        className={`${actionClass} text-charcoal`}
       >
-        <MessageCircle size={25} strokeWidth={1.9} className="-scale-x-100" />
+        <MessageCircle size={20} strokeWidth={2} />
+        {post.commentsCount > 0 && post.commentsCount.toLocaleString()}
       </Link>
       <button
         type="button"
         onClick={share}
         aria-label="Share post"
-        className="flex h-10 w-10 items-center justify-center rounded-full text-ink-deep transition hover:opacity-70"
+        className={`${actionClass} text-charcoal`}
       >
-        <Send size={23} strokeWidth={1.9} />
+        <Send size={19} strokeWidth={2} />
       </button>
     </div>
   );
 
-  const likesLine = (
-    <p className="text-[15px] font-semibold text-ink-deep">
-      {post.likesCount > 0 ? (
-        `${post.likesCount.toLocaleString()} ${post.likesCount === 1 ? "like" : "likes"}`
-      ) : (
-        <span className="font-normal text-steel">
-          Be the first to like this
-        </span>
-      )}
-    </p>
-  );
-
-  // Caption: username then text, under a photo.
-  const caption = !textOnly && post.content && (
-    <p className="text-[15px] leading-snug text-ink">
-      <Link to={profileHref} className="mr-1.5 font-semibold text-ink-deep">
-        {post.username}
-      </Link>
-      <RichText text={post.content} as="span" />
-    </p>
-  );
-
   const header = (
-    <div className="flex items-center gap-3 px-3 py-2.5 sm:px-0">
+    <div className="flex items-center gap-3 px-4 pb-2.5 pt-3.5">
       <Link to={profileHref} aria-label={`${post.username}'s profile`}>
-        <Avatar src={post.profilePic} name={post.username} size={36} />
+        <Avatar src={post.profilePic} name={post.username} size={40} />
       </Link>
-      <div className="flex min-w-0 flex-1 items-baseline gap-2 text-[15px]">
+      <div className="min-w-0 flex-1 leading-tight">
         <Link
           to={profileHref}
-          className="truncate font-semibold text-ink-deep hover:opacity-70"
+          className="block truncate text-[15px] font-semibold text-ink-deep hover:underline"
         >
           {post.username}
         </Link>
-        {!isDetail && (
-          <Link
-            to={postHref}
-            className="shrink-0 text-sm text-stone hover:text-steel"
-            title={fullDate(post.createdAt)}
-          >
-            <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
-          </Link>
-        )}
+        <Link
+          to={postHref}
+          className="text-[13px] text-steel hover:underline"
+          title={fullDate(post.createdAt)}
+        >
+          <time dateTime={post.createdAt}>
+            {isDetail ? postTimestamp(post.createdAt) : timeAgo(post.createdAt)}
+          </time>
+        </Link>
       </div>
       <Menu
         label="Post options"
@@ -347,53 +340,23 @@ export default function PostCard({
     />
   );
 
-  if (isDetail) {
-    return (
-      <article className="border-b border-hairline-soft sm:px-4 sm:pt-1">
-        {header}
-        {isEditing ? editor : media}
-        <div className="space-y-1.5 px-3 pb-3 pt-1 sm:px-0">
-          {actions}
-          <div className="flex flex-wrap items-baseline gap-x-4">
-            {likesLine}
-            <p className="text-[15px] text-steel">
-              <strong className="font-semibold text-ink-deep">
-                {post.commentsCount.toLocaleString()}
-              </strong>{" "}
-              {post.commentsCount === 1 ? "comment" : "comments"}
-            </p>
-          </div>
-          {!isEditing && caption}
-          <p className="pt-1 text-[13px] text-stone">
-            <time dateTime={post.createdAt}>
-              {postTimestamp(post.createdAt)}
-            </time>
-          </p>
-        </div>
-        {lightbox}
-      </article>
-    );
-  }
+  const frame =
+    isDetail || bare
+      ? "border-b border-hairline-soft bg-surface"
+      : "overflow-hidden border-b border-hairline-soft bg-surface sm:mb-4 sm:rounded-lg sm:border sm:border-hairline";
 
   return (
-    <article className="border-b border-hairline-soft pb-4 sm:mb-3">
+    <article className={frame}>
       {header}
-      {isEditing ? editor : media}
-      <div className="space-y-1.5 px-3 pt-1 sm:px-0">
-        {actions}
-        {likesLine}
-        {!isEditing && caption}
-        <Link
-          to={postHref}
-          className="block text-[15px] text-stone hover:text-steel"
-        >
-          {post.commentsCount === 0
-            ? "Add a comment…"
-            : post.commentsCount === 1
-              ? "View 1 comment"
-              : `View all ${post.commentsCount} comments`}
-        </Link>
-      </div>
+      {isEditing ? (
+        editor
+      ) : (
+        <>
+          {text}
+          {photo}
+        </>
+      )}
+      {actions}
       {lightbox}
     </article>
   );
