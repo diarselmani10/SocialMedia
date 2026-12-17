@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../Api";
 import { getAccessToken } from "../tokenStore";
 import { HUB_ORIGIN } from "../apiBase";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/useAuth";
 import * as signalR from "@microsoft/signalr";
 import {
@@ -73,7 +73,6 @@ export default function Messages() {
       null,
   );
   const [messageText, setMessageText] = useState("");
-  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { data: conversations = [], isLoading } = useQuery<Conversation[]>({
     queryKey: ["conversations"],
@@ -91,21 +90,11 @@ export default function Messages() {
     enabled: !!selectedConversationId,
   });
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
   const startConversation = async (userId: number) => {
     const response = await api.post(`/conversations/${userId}`);
     setSelectedConversationId(response.data.conversationId);
     queryClient.invalidateQueries({ queryKey: ["conversations"] });
   };
-  const selectedConversationIdRef = useRef(selectedConversationId);
-
-  useEffect(() => {
-    selectedConversationIdRef.current = selectedConversationId;
-  }, [selectedConversationId]);
-
   useEffect(() => {
     if (!user?.userId) return;
 
@@ -123,12 +112,14 @@ export default function Messages() {
         return;
       }
       const message = result.data;
-      if (message.conversationId === selectedConversationIdRef.current) {
-        queryClient.setQueryData(
-          ["messages", selectedConversationIdRef.current],
-          (old: Message[] = []) => [...old, message],
-        );
-      }
+      // Append to that conversation's cached thread, if it has been opened.
+      queryClient.setQueryData<Message[]>(
+        ["messages", message.conversationId],
+        (old) =>
+          !old || old.some((m) => m.id === message.id)
+            ? old
+            : [...old, message],
+      );
 
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
     });
@@ -198,8 +189,13 @@ export default function Messages() {
                     onClick={() => startConversation(u.followingId)}
                     className="flex shrink-0 flex-col items-center gap-1.5"
                   >
-                    <span className="rounded-avatar p-0.5 ring-2 ring-primary/30 transition hover:ring-primary">
-                      <Avatar src={u.profilePic} name={u.username} size={52} />
+                    <span className="rounded-full p-0.5 ring-2 ring-primary/30 transition hover:ring-primary">
+                      <Avatar
+                        round
+                        src={u.profilePic}
+                        name={u.username}
+                        size={52}
+                      />
                     </span>
                     <span className="max-w-14 truncate text-center text-xs text-charcoal">
                       {u.username}
@@ -233,6 +229,7 @@ export default function Messages() {
                     }`}
                   >
                     <Avatar
+                      round
                       src={conv.otherUser.profilePic}
                       name={conv.otherUser.username}
                       size={48}
@@ -286,6 +283,7 @@ export default function Messages() {
                 className="flex min-w-0 items-center gap-3"
               >
                 <Avatar
+                  round
                   src={selectedConversation.otherUser.profilePic}
                   name={selectedConversation.otherUser.username}
                   size={40}
@@ -322,7 +320,11 @@ export default function Messages() {
                   </div>
                 );
               })}
-              <div ref={messagesEndRef} />
+              {/* Remounts when a message arrives, scrolling it into view. */}
+              <div
+                key={`${selectedConversationId}-${messages.length}`}
+                ref={(el) => el?.scrollIntoView({ behavior: "smooth" })}
+              />
             </div>
 
             <div className="flex items-center gap-2 border-t border-hairline-soft bg-surface p-3">

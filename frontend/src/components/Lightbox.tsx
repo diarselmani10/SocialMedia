@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useOverlay } from "../hooks/useDismiss";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
@@ -12,16 +12,7 @@ export default function Lightbox({
   alt: string;
   onClose: () => void;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [onClose]);
+  useOverlay(true, onClose);
 
   return createPortal(
     <div

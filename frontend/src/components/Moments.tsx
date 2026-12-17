@@ -77,23 +77,26 @@ function MomentViewer({
   const moment = moments[person];
   const post = moment.posts[slide];
 
+  // Move to a slide and mark it seen in the same step (no effect watching post.id).
+  const go = useCallback(
+    (p: number, s: number) => {
+      setPerson(p);
+      setSlide(s);
+      onSeen(moments[p].posts[s].id);
+    },
+    [moments, onSeen],
+  );
+
   const next = useCallback(() => {
-    if (slide < moment.posts.length - 1) setSlide(slide + 1);
-    else if (person < moments.length - 1) {
-      setPerson(person + 1);
-      setSlide(0);
-    } else onClose();
-  }, [slide, person, moment.posts.length, moments.length, onClose]);
+    if (slide < moment.posts.length - 1) go(person, slide + 1);
+    else if (person < moments.length - 1) go(person + 1, 0);
+    else onClose();
+  }, [slide, person, moment.posts.length, moments.length, onClose, go]);
 
   const prev = useCallback(() => {
-    if (slide > 0) setSlide(slide - 1);
-    else if (person > 0) {
-      setPerson(person - 1);
-      setSlide(moments[person - 1].posts.length - 1);
-    }
-  }, [slide, person, moments]);
-
-  useEffect(() => onSeen(post.id), [post.id, onSeen]);
+    if (slide > 0) go(person, slide - 1);
+    else if (person > 0) go(person - 1, moments[person - 1].posts.length - 1);
+  }, [slide, person, moments, go]);
 
   useEffect(() => {
     const timer = window.setTimeout(next, SLIDE_MS);
@@ -256,7 +259,10 @@ export default function Moments({
           return (
             <li key={m.userId}>
               <button
-                onClick={() => setOpen(i)}
+                onClick={() => {
+                  markSeen(m.posts[0].id);
+                  setOpen(i);
+                }}
                 className="flex w-[72px] flex-col items-center gap-1.5"
                 aria-label={`${isMe ? "Your" : `${m.username}'s`} moments${unseen ? ", new" : ""}`}
               >

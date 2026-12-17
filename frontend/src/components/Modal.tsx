@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
+import { useOverlay } from "../hooks/useDismiss";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
@@ -19,24 +20,17 @@ export default function Modal({
   children,
   action,
 }: ModalProps) {
-  const panelRef = useRef<HTMLDivElement>(null);
+  useOverlay(open, onClose);
 
-  useEffect(() => {
-    if (!open) return;
+  // On open, focus the first field; on close, return focus to what had it.
+  const panelRef = useCallback((panel: HTMLDivElement | null) => {
+    if (!panel) return;
     const previous = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    panelRef.current
-      ?.querySelector<HTMLElement>("textarea, input, button:not([data-close])")
+    panel
+      .querySelector<HTMLElement>("textarea, input, button:not([data-close])")
       ?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-      previous?.focus?.();
-    };
-  }, [open, onClose]);
+    return () => previous?.focus?.();
+  }, []);
 
   if (!open) return null;
 

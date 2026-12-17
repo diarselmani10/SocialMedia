@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { Loader2 } from "lucide-react";
 
 /**
@@ -16,20 +16,22 @@ export default function FeedEnd({
   fetchNextPage: () => void;
   isEmpty: boolean;
 }) {
-  const sentinel = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el || !hasNextPage || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !isFetchingNextPage) fetchNextPage();
-      },
-      { rootMargin: "600px 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  // Watch the sentinel through a ref callback (React 19 runs its cleanup), so no
+  // effect is needed. It re-attaches when the paging state changes.
+  const sentinel = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (!el || !hasNextPage || !("IntersectionObserver" in window)) return;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && !isFetchingNextPage) fetchNextPage();
+        },
+        { rootMargin: "600px 0px" },
+      );
+      observer.observe(el);
+      return () => observer.disconnect();
+    },
+    [hasNextPage, isFetchingNextPage, fetchNextPage],
+  );
 
   if (isEmpty) return null;
 

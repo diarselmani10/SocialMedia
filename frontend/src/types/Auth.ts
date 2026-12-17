@@ -13,6 +13,6 @@ export interface AuthContextType {
   user: User | null;
   login: (token: string) => void;
   logout: () => Promise<void>;
-  setUser: React.Dispatch<React.SetStateAction<User | null>>;
+  setUser: (user: User | null) => void;
   loading: boolean;
 }

@@ -1,4 +1,17 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
+function loadGoogleScript(): Promise<boolean> {
+  if (window.google?.accounts?.id) return Promise.resolve(true);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => reject(new Error("Google sign-in script failed"));
+    document.head.appendChild(script);
+  });
+}
 import api from "../Api";
 import { useAuth } from "../context/useAuth";
 import { useNavigate, Link, useLocation } from "react-router-dom";
@@ -45,7 +58,6 @@ export default function Login() {
   const [isError, setIsError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const navigate = useNavigate();
-  const googleButtonRef = useRef<HTMLDivElement>(null);
 
   const handleGoogleResponse = async (response: { credential: string }) => {
     try {
@@ -70,42 +82,41 @@ export default function Login() {
     }
   };
 
-  useEffect(() => {
-    // The Google script loads async, so it may not be ready when this page
-    // mounts. Poll briefly until it is, then render the button once.
-    let cancelled = false;
-    let attempts = 0;
+  // Google's sign-in script is only needed here, so it is loaded on this page
+  // (once, cached by React Query) instead of on every page of the app.
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const { data: googleReady = false } = useQuery({
+    queryKey: ["googleSignInScript"],
+    queryFn: loadGoogleScript,
+    enabled: !!googleClientId,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: 1,
+  });
 
-    const renderGoogleButton = () => {
-      if (cancelled || !googleButtonRef.current) return;
-      if (!window.google?.accounts?.id) {
-        if (attempts++ < 50) setTimeout(renderGoogleButton, 100);
-        return;
-      }
-
+  // Render Google's button into the div once the script is ready.
+  const googleButtonRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (!el || !googleReady || !window.google?.accounts?.id) return;
       window.google.accounts.id.initialize({
-        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        client_id: googleClientId,
         callback: handleGoogleResponse,
       });
-
-      window.google.accounts.id.renderButton(googleButtonRef.current, {
+      window.google.accounts.id.renderButton(el, {
         theme:
           document.documentElement.dataset.theme === "dark"
             ? "filled_black"
             : "outline",
         size: "large",
-        shape: "pill",
+        shape: "rectangular",
         text: "continue_with",
         width: 320,
       });
-    };
-
-    renderGoogleButton();
-    return () => {
-      cancelled = true;
-    };
+    },
+    // handleGoogleResponse only uses state setters and navigation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    [googleReady, googleClientId],
+  );
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
