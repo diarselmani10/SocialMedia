@@ -10,13 +10,12 @@ export const pages = {
   connections: () => import("./pages/Connections"),
   mention: () => import("./pages/MentionRedirect"),
   notFound: () => import("./pages/NotFound"),
-  login: () => import("./pages/Login"),
   register: () => import("./pages/Register"),
 };
 
 /** The page module for a URL, so it can start downloading before React renders. */
 function loaderFor(path: string): (() => Promise<unknown>) | null {
-  if (path === "/") return null; // Home is in the main bundle
+  if (path === "/") return null; // Home and Login are in the main bundle
   if (path.startsWith("/explore")) return pages.explore;
   if (path.startsWith("/notifications")) return pages.notifications;
   if (path.startsWith("/messages")) return pages.messages;
@@ -27,7 +26,6 @@ function loaderFor(path: string): (() => Promise<unknown>) | null {
   if (path.startsWith("/followers") || path.startsWith("/following"))
     return pages.connections;
   if (path.startsWith("/u/")) return pages.mention;
-  if (path.startsWith("/login")) return pages.login;
   if (path.startsWith("/register")) return pages.register;
   return null;
 }

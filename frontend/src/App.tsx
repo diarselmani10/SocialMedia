@@ -10,6 +10,7 @@ import { ToastProvider } from "./context/ToastContext";
 import ProtectedRoute from "./helpers/ProtectedRoutes";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
+import Login from "./pages/Login"; // eager: first screen for logged-out visitors
 import { pages } from "./routes";
 
 const Explore = lazy(pages.explore);
@@ -21,7 +22,6 @@ const TagPage = lazy(pages.tag);
 const Connections = lazy(pages.connections);
 const MentionRedirect = lazy(pages.mention);
 const NotFound = lazy(pages.notFound);
-const Login = lazy(pages.login);
 const Register = lazy(pages.register);
 
 function App() {
@@ -72,9 +72,7 @@ function App() {
             <Route
               path="/login"
               element={
-                <Suspense fallback={null}>
-                  <Login />
-                </Suspense>
+                <Login />
               }
             />
             <Route

@@ -170,7 +170,7 @@ export default function Login() {
     >
       <div ref={googleButtonRef} className="flex min-h-11 justify-center" />
 
-      <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-stone">
+      <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-charcoal">
         <div className="h-px flex-1 bg-hairline" />
         or with email
         <div className="h-px flex-1 bg-hairline" />
