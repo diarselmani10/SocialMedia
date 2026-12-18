@@ -1,6 +1,13 @@
 import axios from "axios";
 import { getAccessToken, setAccessToken } from "./tokenStore";
 import { API_ORIGIN } from "./apiBase";
+import {
+  isServerWaking,
+  retryWhileWaking,
+  setServerWaking,
+  wait,
+  WAKE_RETRY_DELAYS,
+} from "./serverWake";
 
 const api = axios.create({
   baseURL: API_ORIGIN + "/api",
@@ -21,8 +28,13 @@ let refreshPromise: Promise<string> | null = null;
 // callers trigger a single /auth/refresh request (refresh tokens are single-use).
 export async function refreshAccessToken(): Promise<string> {
   if (!refreshPromise) {
-    refreshPromise = axios
-      .post(API_ORIGIN + "/api/auth/refresh", {}, { withCredentials: true })
+    refreshPromise = retryWhileWaking(() =>
+      axios.post(
+        API_ORIGIN + "/api/auth/refresh",
+        {},
+        { withCredentials: true },
+      ),
+    )
       .then((res) => {
         const newToken = res.data.accessToken;
         setAccessToken(newToken);
@@ -36,9 +48,26 @@ export async function refreshAccessToken(): Promise<string> {
 }
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    setServerWaking(false);
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
+
+    // Server asleep: wait and send the same request again.
+    const tries: number = originalRequest?._wakeTries ?? 0;
+    if (
+      originalRequest &&
+      isServerWaking(error) &&
+      tries < WAKE_RETRY_DELAYS.length
+    ) {
+      originalRequest._wakeTries = tries + 1;
+      setServerWaking(true);
+      await wait(WAKE_RETRY_DELAYS[tries]);
+      return api(originalRequest);
+    }
+    if (isServerWaking(error)) setServerWaking(false);
 
     if (
       error.response &&
