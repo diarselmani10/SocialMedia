@@ -110,7 +110,8 @@ export default function Login() {
         size: "large",
         shape: "rectangular",
         text: "continue_with",
-        width: 320,
+        // Match the form fields below (Google caps the width at 400px).
+        width: Math.min(Math.max(el.offsetWidth, 200), 400),
       });
     },
     // handleGoogleResponse only uses state setters and navigation.
@@ -168,7 +169,13 @@ export default function Login() {
         </>
       }
     >
-      <div ref={googleButtonRef} className="flex min-h-11 justify-center" />
+      {/* color-scheme: light stops the browser painting a white box behind
+          Google's button frame when the page is in dark mode. */}
+      <div
+        ref={googleButtonRef}
+        className="flex min-h-11 justify-center"
+        style={{ colorScheme: "light" }}
+      />
 
       <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-charcoal">
         <div className="h-px flex-1 bg-hairline" />
