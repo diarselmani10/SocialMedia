@@ -6,7 +6,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { useServerWaking } from "../serverWake";
 
 type Tone = "success" | "error";
 interface Toast {
@@ -24,6 +25,7 @@ const ToastContext = createContext<(message: string, tone?: Tone) => void>(
 export const useToast = () => useContext(ToastContext);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const serverWaking = useServerWaking();
   const [toasts, setToasts] = useState<Toast[]>([]);
   const nextId = useRef(1);
 
@@ -43,6 +45,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         aria-live="polite"
         className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[200] flex flex-col items-center gap-2 px-4 md:bottom-8"
       >
+        {serverWaking && (
+          <div
+            role="status"
+            className="flex items-center gap-2 rounded-md bg-ink-deep px-4 py-2.5 text-sm font-semibold text-canvas shadow-float"
+          >
+            <Loader2 size={17} className="animate-spin" />
+            Waking up the server, this can take up to a minute…
+          </div>
+        )}
         {toasts.map((t) => (
           <div
             key={t.id}
