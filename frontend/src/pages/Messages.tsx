@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../Api";
 import { getAccessToken } from "../tokenStore";
 import { HUB_ORIGIN } from "../apiBase";
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { useAuth } from "../context/useAuth";
 import * as signalR from "@microsoft/signalr";
 import {
@@ -12,7 +12,13 @@ import {
 import { Link, useLocation } from "react-router-dom";
 import Avatar from "../components/Avatar";
 import { ArrowLeft, MessageCircle, Send } from "lucide-react";
-import { timeAgo } from "../utils/timeAgo";
+import {
+  clockTime,
+  dayKey,
+  dayLabel,
+  fullDate,
+  timeAgo,
+} from "../utils/timeAgo";
 import { apiErrorMessage } from "../utils/apiError";
 import { useToast } from "../context/ToastContext";
 
@@ -300,24 +306,54 @@ export default function Messages() {
             </div>
 
             <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-5">
-              {messages.map((msg) => {
+              {messages.map((msg, i) => {
                 const isMe = msg.senderId === Number(user?.userId);
+                const prev = messages[i - 1];
+                const next = messages[i + 1];
+                // New day: show a date divider above the message.
+                const newDay =
+                  !prev || dayKey(prev.createdAt) !== dayKey(msg.createdAt);
+                // Show the time under the last message of a run: same sender,
+                // same day, sent within 5 minutes of each other.
+                const endsRun =
+                  !next ||
+                  next.senderId !== msg.senderId ||
+                  dayKey(next.createdAt) !== dayKey(msg.createdAt) ||
+                  new Date(next.createdAt).getTime() -
+                    new Date(msg.createdAt).getTime() >
+                    5 * 60_000;
                 return (
-                  <div
-                    key={msg.id}
-                    className={`flex ${isMe ? "justify-end" : "justify-start"}`}
-                  >
+                  <Fragment key={msg.id}>
+                    {newDay && (
+                      <div className="my-2 flex items-center gap-3 text-xs font-semibold text-stone">
+                        <div className="h-px flex-1 bg-hairline-soft" />
+                        {dayLabel(msg.createdAt)}
+                        <div className="h-px flex-1 bg-hairline-soft" />
+                      </div>
+                    )}
                     <div
-                      title={new Date(msg.createdAt).toLocaleString()}
-                      className={`max-w-[75%] rounded-lg px-4 py-2.5 text-sm shadow-sm ${
-                        isMe
-                          ? "rounded-br-md bg-gradient-to-br from-primary to-primary-deep text-white"
-                          : "rounded-bl-md bg-surface-soft text-ink-deep"
-                      }`}
+                      className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
                     >
-                      {msg.content}
+                      <div
+                        title={fullDate(msg.createdAt)}
+                        className={`max-w-[75%] whitespace-pre-wrap break-words rounded-lg px-4 py-2.5 text-sm shadow-sm ${
+                          isMe
+                            ? "rounded-br-md bg-gradient-to-br from-primary to-primary-deep text-white"
+                            : "rounded-bl-md bg-surface-soft text-ink-deep"
+                        }`}
+                      >
+                        {msg.content}
+                      </div>
+                      {endsRun && (
+                        <time
+                          dateTime={msg.createdAt}
+                          className="mt-1 px-1 text-[11px] text-stone"
+                        >
+                          {clockTime(msg.createdAt)}
+                        </time>
+                      )}
                     </div>
-                  </div>
+                  </Fragment>
                 );
               })}
               {/* Remounts when a message arrives, scrolling it into view. */}
