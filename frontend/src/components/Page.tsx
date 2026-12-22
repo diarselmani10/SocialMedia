@@ -94,7 +94,7 @@ export default function Page({
       <div className="flex min-w-0 flex-1 justify-center md:px-7">
         <div className="min-h-dvh w-full min-w-0 max-w-[660px] pb-10">
           <header className="sticky top-0 z-30 border-b border-hairline bg-surface/95 backdrop-blur-xl">
-            <div className="flex min-h-14 items-center gap-3 px-4 md:min-h-[72px]">
+            <div className="flex min-h-14 items-center gap-3 px-4 md:min-h-0 md:px-0 md:pb-2 md:pt-6">
               {back ? (
                 <button
                   type="button"
@@ -110,7 +110,7 @@ export default function Page({
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <h1 className="truncate text-xl font-bold leading-tight md:text-[28px] md:tracking-[-0.025em]">
+                <h1 className="truncate text-xl font-bold leading-tight md:text-[30px] md:tracking-[-0.025em]">
                   {title}
                 </h1>
                 {subtitle && (
