@@ -108,6 +108,7 @@ namespace backend.Services
 
         public const int MomentsWindowHours = 48;
         public const int MomentsTextMaxLength = 220;
+        public const int MomentsPerUser = 20;
 
         /// <summary>
         /// Posts for the moments row: yours and people you follow, from the last 48 hours,
@@ -116,7 +117,7 @@ namespace backend.Services
         public async Task<List<PostResponseDto>> GetMomentsAsync(int currentUserId)
         {
             var since = DateTime.UtcNow.AddHours(-MomentsWindowHours);
-            return await _context.Posts
+            var recent = _context.Posts
                 .AsNoTracking()
                 .Where(p => p.CreatedAt >= since)
                 .Where(p => p.UserId == currentUserId ||
@@ -125,10 +126,25 @@ namespace backend.Services
                                 f.FollowingId == p.UserId &&
                                 f.Status == FollowStatus.Accepted))
                 .Where(p => (p.ImageUrl != null && p.ImageUrl != "") ||
-                            (p.Content != "" && p.Content.Length <= MomentsTextMaxLength))
+                            (p.Content != "" && p.Content.Length <= MomentsTextMaxLength));
+
+            // Cap per person, not overall, so a prolific poster can't push others out of the row.
+            var candidates = await recent
                 .OrderByDescending(p => p.CreatedAt)
                 .ThenByDescending(p => p.Id)
-                .Take(150)
+                .Select(p => new { p.Id, p.UserId })
+                .ToListAsync();
+            var ids = candidates
+                .GroupBy(p => p.UserId)
+                .SelectMany(g => g.Take(MomentsPerUser))
+                .Select(p => p.Id)
+                .ToList();
+
+            return await _context.Posts
+                .AsNoTracking()
+                .Where(p => ids.Contains(p.Id))
+                .OrderByDescending(p => p.CreatedAt)
+                .ThenByDescending(p => p.Id)
                 .Select(ToSummaryDto(currentUserId))
                 .ToListAsync();
         }

@@ -103,6 +103,7 @@ function EditProfileModal({
       queryClient.invalidateQueries({ queryKey: ["userPosts", profile.id] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
       queryClient.invalidateQueries({ queryKey: ["followRequests"] });
+      queryClient.invalidateQueries({ queryKey: ["moments"] });
       toast("Profile updated");
       onClose();
     },
@@ -239,6 +240,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
       queryClient.invalidateQueries({ queryKey: ["user", id] });
       queryClient.invalidateQueries({ queryKey: ["availableFriends"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["moments"] });
     },
     onError: (error) =>
       toast(
@@ -255,6 +257,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
       queryClient.invalidateQueries({ queryKey: ["availableFriends"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
       queryClient.invalidateQueries({ queryKey: ["explorePosts"] });
+      queryClient.invalidateQueries({ queryKey: ["moments"] });
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
       toast(
         blockIt

@@ -52,6 +52,7 @@ export default function Connections({
         queryKey: ["user", Number(user?.userId)],
       });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["moments"] });
       toast(kind === "followers" ? "Follower removed" : "Unfollowed");
     },
     onError: () => toast("Something went wrong. Try again.", "error"),
