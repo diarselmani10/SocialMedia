@@ -7,7 +7,7 @@ import { NAV_ITEMS } from "./navItems";
 import { useNavCounts } from "../hooks/useNavCounts";
 import { useOpenComposer } from "../context/ComposerContext";
 
-/** Navy column on the left: icons only on tablets, icons + labels on wide screens. */
+/** Black column on the left: icons only on tablets, icons + labels on wide screens. */
 export default function Sidebar() {
   const counts = useNavCounts();
   const openComposer = useOpenComposer();

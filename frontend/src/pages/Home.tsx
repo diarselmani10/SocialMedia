@@ -71,7 +71,7 @@ export default function Home() {
     <>
       <div className="flex min-w-0 flex-1 justify-center md:px-7">
         <div className="w-full min-w-0 max-w-[660px] md:pt-6">
-          {/* Phone header: navy bar with the wordmark, search and account */}
+          {/* Phone header: black bar with the wordmark, search and account */}
           <header className="sticky top-0 z-30 flex h-14 items-center gap-1 bg-bar px-4 text-white md:hidden">
             <span className="flex flex-1 items-center gap-2.5">
               <LogoMark size={26} />

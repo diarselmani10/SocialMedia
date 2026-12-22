@@ -33,7 +33,7 @@ export default function AuthShell({
           <h2 className="text-5xl font-bold leading-[1.05] tracking-[-0.03em] text-white">
             Your people,
             <br />
-            <span className="text-[#93c5fd]">in real time.</span>
+            <span className="text-[#5c8dff]">in real time.</span>
           </h2>
           <p className="mt-5 text-lg text-bar-text">
             Share posts, follow friends and chat instantly, all in one calm,
@@ -46,7 +46,7 @@ export default function AuthShell({
             aria-hidden="true"
           >
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-avatar bg-[#1e40af]" />
+              <div className="h-9 w-9 rounded-avatar bg-[#0047ff]" />
               <div>
                 <div className="text-sm font-semibold">maya.lens</div>
                 <div className="text-xs text-bar-text">2 minutes ago</div>
@@ -55,7 +55,7 @@ export default function AuthShell({
             <p className="mt-3 text-sm text-white/85">
               First light over the harbour this morning.
             </p>
-            <div className="mt-3 h-24 rounded bg-[#22304b]" />
+            <div className="mt-3 h-24 rounded bg-[#2c2e34]" />
             <div className="mt-3 flex gap-4 text-xs text-bar-text">
               <span className="flex items-center gap-1">
                 <Heart size={14} className="fill-[#fb7185] text-[#fb7185]" />{" "}

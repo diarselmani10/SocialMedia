@@ -10,40 +10,40 @@
  */
 @theme {
   /* Brand */
-  --color-primary: #2563eb;
-  --color-primary-deep: #1d4ed8;
-  --color-primary-soft: #eaf0fd;
+  --color-primary: #0047ff;
+  --color-primary-deep: #003ad6;
+  --color-primary-soft: #e8eeff;
   --color-accent: #e11d48; /* likes */
   --color-accent-soft: #fde7ec;
   --color-notice: #f59e0b; /* unread badges */
 
-  /* Navy sidebar and phone bars */
-  --color-bar: #0b1424;
-  --color-bar-soft: #1a2942;
-  --color-bar-line: #24324d;
-  --color-bar-text: #b4bfd0;
-  --color-band: #14233d; /* profile header */
+  /* Black sidebar and phone bars */
+  --color-bar: #07080a;
+  --color-bar-soft: #1b1d22;
+  --color-bar-line: #24262b;
+  --color-bar-text: #b3b6bd;
+  --color-band: #0c0d10; /* profile header */
 
   /* Surfaces */
   --color-canvas: #ffffff; /* page background */
-  --color-panel: #f3f6fa; /* side columns, composer */
+  --color-panel: #f5f6f7; /* side columns, composer */
   --color-surface: #ffffff; /* cards */
-  --color-surface-soft: #f1f3f6; /* inputs, hovers, comment areas */
-  --color-surface-strong: #e3e7ee;
+  --color-surface-soft: #f1f2f4; /* inputs, hovers, comment areas */
+  --color-surface-strong: #e2e4e8;
 
   /* Text, darkest → lightest */
-  --color-ink-deep: #0f172a;
-  --color-ink: #1e293b;
-  --color-charcoal: #334155;
-  --color-steel: #556070;
-  --color-stone: #64748b;
+  --color-ink-deep: #0b0c0f;
+  --color-ink: #1d1f24;
+  --color-charcoal: #33363d;
+  --color-steel: #585c65;
+  --color-stone: #666a73;
 
   /* Lines */
-  --color-hairline: #dfe3e9;
-  --color-hairline-soft: #e8ebef;
+  --color-hairline: #dcdee2;
+  --color-hairline-soft: #e8e9ec;
 
   /* States */
-  --color-disabled: #c3cad5;
+  --color-disabled: #c6c9cf;
   --color-critical: #dc2626;
   --color-critical-soft: #fde8e8;
   --color-success: #15803d;
@@ -56,39 +56,39 @@
     Roboto, Helvetica, Arial, sans-serif;
 
   --shadow-panel:
-    0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px -8px rgb(15 23 42 / 0.14);
+    0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -8px rgb(0 0 0 / 0.14);
   --shadow-float:
-    0 2px 4px rgb(15 23 42 / 0.05), 0 20px 40px -12px rgb(15 23 42 / 0.25);
+    0 2px 4px rgb(0 0 0 / 0.05), 0 20px 40px -12px rgb(0 0 0 / 0.25);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #3b82f6;
-  --color-primary-deep: #7fb0ff;
-  --color-primary-soft: #16264a;
+  --color-primary: #0047ff;
+  --color-primary-deep: #8aadff;
+  --color-primary-soft: #0a1a4d;
   --color-accent: #fb7185;
   --color-accent-soft: #3b1622;
 
-  --color-bar: #070d18;
-  --color-bar-soft: #1a2942;
-  --color-bar-line: #1c2a44;
+  --color-bar: #000000;
+  --color-bar-soft: #1b1d22;
+  --color-bar-line: #24262b;
 
-  --color-canvas: #0b1424;
-  --color-panel: #101b30;
-  --color-surface: #0b1424;
-  --color-surface-soft: #18223a;
-  --color-surface-strong: #22304b;
+  --color-canvas: #000000;
+  --color-panel: #0c0d10;
+  --color-surface: #000000;
+  --color-surface-soft: #17181c;
+  --color-surface-strong: #24262b;
 
-  --color-ink-deep: #f1f5fb;
-  --color-ink: #e3e8f0;
-  --color-charcoal: #c3ccd9;
-  --color-steel: #a0acbf;
-  --color-stone: #8e9bb0;
+  --color-ink-deep: #f5f6f8;
+  --color-ink: #e4e5e8;
+  --color-charcoal: #d5d7dc;
+  --color-steel: #9a9da6;
+  --color-stone: #8d9099;
 
-  --color-hairline: #24324d;
-  --color-hairline-soft: #1c2840;
+  --color-hairline: #24262b;
+  --color-hairline-soft: #1b1d22;
 
-  --color-disabled: #33415c;
+  --color-disabled: #33363d;
   --color-critical: #f87171;
   --color-critical-soft: #3b1618;
   --color-success: #4ade80;
@@ -144,7 +144,7 @@
 @layer components {
   /* Buttons: square-ish. Solid = primary, tinted = secondary, outline = ghost */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-[#2563eb] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:bg-disabled;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-[#0047ff] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#003ad6] disabled:cursor-not-allowed disabled:bg-disabled;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary-soft px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary/15 disabled:opacity-50;

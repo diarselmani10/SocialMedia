@@ -339,7 +339,7 @@ export default function Messages() {
                         title={fullDate(msg.createdAt)}
                         className={`max-w-[75%] whitespace-pre-wrap break-words rounded-lg px-[15px] py-2.5 text-[15px] leading-[1.45] ${
                           isMe
-                            ? "bg-[#1d4ed8] text-white"
+                            ? "bg-[#0047ff] text-white"
                             : "bg-surface-soft text-ink-deep"
                         }`}
                       >

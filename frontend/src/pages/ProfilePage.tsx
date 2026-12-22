@@ -403,7 +403,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
     <div className="w-full min-w-0 pb-6">
       {topBar}
 
-      {/* Header: navy band (dark tokens) with avatar, name, actions and counts */}
+      {/* Header: black band (dark tokens) with avatar, name, actions and counts */}
       <section
         data-theme="dark"
         className="bg-band px-4 pb-6 pt-5 text-ink md:px-12 md:pb-9 md:pt-12"

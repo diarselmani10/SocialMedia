@@ -19,7 +19,7 @@ export default function BottomNav() {
       className={({ isActive }) =>
         `flex items-center justify-center transition-colors ${
           isActive
-            ? "text-white shadow-[inset_0_3px_0_#3b82f6]"
+            ? "text-white shadow-[inset_0_3px_0_#0047ff]"
             : "text-bar-text"
         }`
       }
@@ -49,7 +49,7 @@ export default function BottomNav() {
           aria-label="New post"
           className="flex items-center justify-center"
         >
-          <span className="flex h-10 w-[46px] items-center justify-center rounded-lg bg-[#2563eb] text-white transition active:scale-95">
+          <span className="flex h-10 w-[46px] items-center justify-center rounded-lg bg-[#0047ff] text-white transition active:scale-95">
             <Plus size={22} strokeWidth={2.4} />
           </span>
         </button>

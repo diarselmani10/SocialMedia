@@ -5,7 +5,7 @@ import Sidebar from "./Sidebar";
 import BottomNav from "./BottomNav";
 import { ComposerProvider } from "../context/ComposerContext";
 
-/** Signed-in app frame: navy sidebar (tablet/desktop), page content, bottom tabs (phone). */
+/** Signed-in app frame: black sidebar (tablet/desktop), page content, bottom tabs (phone). */
 export default function Layout() {
   return (
     <ComposerProvider>

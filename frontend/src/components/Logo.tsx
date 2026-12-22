@@ -1,24 +1,27 @@
 import { Link } from "react-router-dom";
 
-/** Brand mark: two overlapping squares, blue over light blue. */
+/**
+ * Brand mark: two hooks that link into an S. The top one takes the text colour
+ * (white on black, black on white), the bottom one is always cobalt.
+ */
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 30 30" aria-hidden="true">
-      <rect x="0" y="0" width="20" height="20" rx="3" fill="#2563eb" />
-      <rect
-        x="10"
-        y="10"
-        width="20"
-        height="20"
-        rx="3"
-        fill="#93c5fd"
-        fillOpacity="0.9"
-      />
+    <svg
+      width={size}
+      height={size}
+      viewBox="4 4 40 40"
+      fill="none"
+      strokeWidth="8.5"
+      className="shrink-0"
+      aria-hidden="true"
+    >
+      <path d="M39 9.5H18.5a8.2 8.2 0 0 0 0 16.4H22" stroke="currentColor" />
+      <path d="M9 38.5h20.5a8.2 8.2 0 0 0 0-16.4H26" stroke="#0047ff" />
     </svg>
   );
 }
 
-/** Lowercase wordmark next to the mark. `light` = white text (navy bar). */
+/** Lowercase wordmark next to the mark. `light` = white text (black bar). */
 export function Wordmark({ light = false }: { light?: boolean }) {
   return (
     <span

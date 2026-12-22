@@ -267,7 +267,7 @@ export default function Moments({
                 <span className="block rounded-full bg-surface p-[3px]">
                   <Avatar src={profile?.profilePic} name={username} size={60} />
                 </span>
-                <span className="absolute bottom-0 right-0 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#2563eb] text-white ring-2 ring-surface">
+                <span className="absolute bottom-0 right-0 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#0047ff] text-white ring-2 ring-surface">
                   <Plus size={14} strokeWidth={2.6} />
                 </span>
               </span>
