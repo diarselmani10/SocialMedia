@@ -17,14 +17,16 @@
   --color-accent-soft: #fde7ec;
   --color-notice: #f59e0b; /* unread badges */
 
-  /* Navy top bar (same in light and dark) */
-  --color-bar: #0d1626;
-  --color-bar-soft: #17233a;
+  /* Navy sidebar and phone bars */
+  --color-bar: #0b1424;
+  --color-bar-soft: #1a2942;
   --color-bar-line: #24324d;
-  --color-bar-text: #a9b4c6;
+  --color-bar-text: #b4bfd0;
+  --color-band: #14233d; /* profile header */
 
   /* Surfaces */
-  --color-canvas: #f3f4f6; /* page background */
+  --color-canvas: #ffffff; /* page background */
+  --color-panel: #f3f6fa; /* side columns, composer */
   --color-surface: #ffffff; /* cards */
   --color-surface-soft: #f1f3f6; /* inputs, hovers, comment areas */
   --color-surface-strong: #e3e7ee;
@@ -34,7 +36,7 @@
   --color-ink: #1e293b;
   --color-charcoal: #334155;
   --color-steel: #556070;
-  --color-stone: #7b8698;
+  --color-stone: #64748b;
 
   /* Lines */
   --color-hairline: #dfe3e9;
@@ -67,12 +69,13 @@
   --color-accent: #fb7185;
   --color-accent-soft: #3b1622;
 
-  --color-bar: #0d1626;
-  --color-bar-soft: #17233a;
+  --color-bar: #070d18;
+  --color-bar-soft: #1a2942;
   --color-bar-line: #1c2a44;
 
-  --color-canvas: #070c16;
-  --color-surface: #0f1726;
+  --color-canvas: #0b1424;
+  --color-panel: #101b30;
+  --color-surface: #0b1424;
   --color-surface-soft: #18223a;
   --color-surface-strong: #22304b;
 
@@ -80,7 +83,7 @@
   --color-ink: #e3e8f0;
   --color-charcoal: #c3ccd9;
   --color-steel: #a0acbf;
-  --color-stone: #75839a;
+  --color-stone: #8e9bb0;
 
   --color-hairline: #24324d;
   --color-hairline-soft: #1c2840;
@@ -94,9 +97,9 @@
   --shadow-float: 0 20px 40px -12px rgb(0 0 0 / 0.7);
 }
 
-/* Avatars are rounded squares, not circles. */
+/* Avatars are circles. */
 @utility rounded-avatar {
-  border-radius: 24%;
+  border-radius: 9999px;
 }
 
 @layer base {
@@ -141,7 +144,7 @@
 @layer components {
   /* Buttons: square-ish. Solid = primary, tinted = secondary, outline = ghost */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-deep disabled:cursor-not-allowed disabled:bg-disabled;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-[#2563eb] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:bg-disabled;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary-soft px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary/15 disabled:opacity-50;
@@ -301,15 +304,6 @@
 }
 .animate-float {
   animation: float-card 7s ease-in-out infinite;
-}
-
-/* Section label: small caps heading used in side panels */
-.panel-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-steel);
 }
 
 /* Space for the mobile bottom tab bar */

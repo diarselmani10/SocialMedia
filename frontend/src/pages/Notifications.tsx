@@ -176,7 +176,11 @@ function RequestsTab() {
             key={r.id}
             className="flex items-center gap-3 border-b border-hairline-soft px-4 py-3"
           >
-            <Link to={`/user/${r.followerId}`} className="shrink-0">
+            <Link
+              to={`/user/${r.followerId}`}
+              className="shrink-0"
+              aria-label={`${r.username}'s profile`}
+            >
               <Avatar src={r.profilePic} name={r.username} size={48} />
             </Link>
             <div className="min-w-0 flex-1">

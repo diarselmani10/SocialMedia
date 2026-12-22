@@ -37,12 +37,12 @@ export function Tabs({
           >
             {tab.label}
             {!!tab.count && (
-              <span className="rounded bg-notice px-1.5 text-[11px] font-bold text-white">
+              <span className="rounded bg-notice px-1.5 text-[11px] font-bold text-bar">
                 {tab.count}
               </span>
             )}
             {isActive && (
-              <span className="absolute inset-x-3 bottom-0 h-0.5 bg-primary" />
+              <span className="absolute inset-x-3 bottom-0 h-[3px] bg-primary" />
             )}
           </button>
         );
@@ -68,8 +68,8 @@ interface PageProps {
 }
 
 /**
- * The standard page: a bordered center column with a sticky, translucent
- * header, plus the right sidebar on wide screens.
+ * The standard page: a center column with a sticky, translucent header,
+ * plus the right sidebar on wide screens.
  */
 export default function Page({
   title,
@@ -91,36 +91,38 @@ export default function Page({
 
   return (
     <>
-      <div className="min-h-dvh w-full min-w-0 bg-surface md:my-5 md:min-h-[calc(100dvh-100px)] md:max-w-[600px] md:self-start md:rounded-lg md:border md:border-hairline">
-        <header className="sticky top-0 z-30 border-b border-hairline-soft bg-surface/95 backdrop-blur-xl md:top-[60px] md:rounded-t-lg">
-          <div className="flex min-h-14 items-center gap-3 px-4">
-            {back ? (
-              <button
-                type="button"
-                onClick={goBack}
-                className="icon-btn -ml-2"
-                aria-label="Back"
-              >
-                <ArrowLeft size={21} />
-              </button>
-            ) : (
-              <div className="md:hidden">
-                <AccountMenu variant="header" />
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-xl font-bold leading-tight">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="truncate text-[13px] text-stone">{subtitle}</p>
+      <div className="flex min-w-0 flex-1 justify-center md:px-7">
+        <div className="min-h-dvh w-full min-w-0 max-w-[660px] pb-10">
+          <header className="sticky top-0 z-30 border-b border-hairline bg-surface/95 backdrop-blur-xl">
+            <div className="flex min-h-14 items-center gap-3 px-4 md:min-h-[72px]">
+              {back ? (
+                <button
+                  type="button"
+                  onClick={goBack}
+                  className="icon-btn -ml-2"
+                  aria-label="Back"
+                >
+                  <ArrowLeft size={21} />
+                </button>
+              ) : (
+                <div className="md:hidden">
+                  <AccountMenu variant="header" />
+                </div>
               )}
+              <div className="min-w-0 flex-1">
+                <h1 className="truncate text-xl font-bold leading-tight md:text-[28px] md:tracking-[-0.025em]">
+                  {title}
+                </h1>
+                {subtitle && (
+                  <p className="truncate text-[13px] text-stone">{subtitle}</p>
+                )}
+              </div>
+              {actions}
             </div>
-            {actions}
-          </div>
-          {headerBelow}
-        </header>
-        {children}
+            {headerBelow}
+          </header>
+          {children}
+        </div>
       </div>
       {!noAside && <RightSidebar hideTrending={hideTrending} />}
     </>

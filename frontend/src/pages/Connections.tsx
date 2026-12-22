@@ -105,7 +105,11 @@ export default function Connections({
                 key={p.id}
                 className="flex items-center gap-3 border-b border-hairline-soft px-4 py-3"
               >
-                <Link to={`/user/${p.id}`} className="shrink-0">
+                <Link
+                  to={`/user/${p.id}`}
+                  className="shrink-0"
+                  aria-label={`${p.username}'s profile`}
+                >
                   <Avatar src={p.profilePic} name={p.username} size={48} />
                 </Link>
                 <div className="min-w-0 flex-1">

@@ -1,7 +1,15 @@
 import { useCallback, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { useNavigate } from "react-router-dom";
-import { Check, LogOut, Monitor, Moon, Sun, UserRound } from "lucide-react";
+import {
+  Check,
+  LogOut,
+  Monitor,
+  Moon,
+  MoreHorizontal,
+  Sun,
+  UserRound,
+} from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { useTheme, type ThemePreference } from "../hooks/useTheme";
@@ -48,24 +56,25 @@ export default function AccountMenu({
         aria-label="Account menu"
         className={
           variant === "sidebar"
-            ? "flex w-full items-center gap-3 rounded-md p-2 text-left transition hover:bg-surface-soft xl:pr-4"
+            ? "flex w-full items-center gap-3 rounded-md p-2 text-left transition hover:bg-bar-soft"
             : "flex rounded-avatar ring-offset-2 ring-offset-bar focus-visible:ring-2 focus-visible:ring-primary"
         }
       >
         <Avatar
           src={profile?.profilePic}
           name={username}
-          size={variant === "sidebar" ? 42 : 34}
+          size={variant === "sidebar" ? 38 : 36}
         />
         {variant === "sidebar" && (
-          <span className="hidden min-w-0 flex-1 xl:block">
-            <span className="block truncate text-[15px] font-bold text-ink-deep">
+          <>
+            <span className="hidden min-w-0 flex-1 truncate text-[15px] font-semibold text-white xl:block">
               {username}
             </span>
-            <span className="block truncate text-sm text-stone">
-              @{username}
-            </span>
-          </span>
+            <MoreHorizontal
+              size={18}
+              className="hidden shrink-0 text-bar-text xl:block"
+            />
+          </>
         )}
       </button>
 

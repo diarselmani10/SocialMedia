@@ -12,11 +12,8 @@ const TAG = /^#?([\p{L}\p{N}_]*\p{L}[\p{L}\p{N}_]*)$/u;
 /** Search people by name; "#something" offers the hashtag page. */
 export default function SearchBox({
   autoFocus = false,
-  variant = "page",
 }: {
   autoFocus?: boolean;
-  /** "bar" = dark field for the navy top bar. */
-  variant?: "page" | "bar";
 }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -57,7 +54,7 @@ export default function SearchBox({
     <div ref={ref} className="relative">
       <Search
         size={18}
-        className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 ${variant === "bar" ? "text-bar-text" : "text-stone"}`}
+        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-stone"
       />
       <input
         type="search"
@@ -72,11 +69,7 @@ export default function SearchBox({
         }}
         placeholder="Search people or #tags"
         aria-label="Search people or hashtags"
-        className={
-          variant === "bar"
-            ? "h-9 w-full rounded-md border border-bar-line bg-bar-soft pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-bar-text focus:border-primary focus:ring-2 focus:ring-primary/30"
-            : "search-pill h-11 pl-10"
-        }
+        className="search-pill h-11 pl-10"
       />
       {showResults && (
         <div className="animate-pop-in absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-lg border border-hairline-soft bg-surface p-1.5 shadow-float">

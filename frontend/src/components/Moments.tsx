@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import type { Post } from "../types/Home";
 import { isTextTile } from "../utils/textTile";
 import { optimizeCloudinaryUrl } from "../utils/cloudinary";
 import { timeAgo } from "../utils/timeAgo";
 import Avatar from "./Avatar";
 import TextTile from "./TextTile";
+import { useCurrentUser } from "../hooks/useCurrentUser";
+import { useOpenComposer } from "../context/ComposerContext";
 
 const WINDOW_MS = 48 * 60 * 60 * 1000;
 const SLIDE_MS = 5000;
@@ -248,11 +250,31 @@ export default function Moments({
   }, []);
   const close = useCallback(() => setOpen(null), []);
 
-  if (moments.length === 0) return null;
+  const { username, profile } = useCurrentUser();
+  const openComposer = useOpenComposer();
+  const hasOwn = moments.some((m) => m.userId === myId);
 
   return (
-    <section aria-label="Moments" className="py-3.5">
+    <section aria-label="Moments">
       <ul className="flex gap-4 overflow-x-auto px-4 [scrollbar-width:none] sm:px-0">
+        {!hasOwn && (
+          <li>
+            <button
+              onClick={openComposer}
+              className="flex w-[72px] flex-col items-center gap-1.5"
+            >
+              <span className="relative rounded-full bg-hairline p-0.5">
+                <span className="block rounded-full bg-surface p-[3px]">
+                  <Avatar src={profile?.profilePic} name={username} size={60} />
+                </span>
+                <span className="absolute bottom-0 right-0 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#2563eb] text-white ring-2 ring-surface">
+                  <Plus size={14} strokeWidth={2.6} />
+                </span>
+              </span>
+              <span className="text-[13px] text-steel">Add yours</span>
+            </button>
+          </li>
+        )}
         {moments.map((m, i) => {
           const unseen = m.posts.some((p) => !seen.has(p.id));
           const isMe = m.userId === myId;
@@ -267,16 +289,16 @@ export default function Moments({
                 aria-label={`${isMe ? "Your" : `${m.username}'s`} moments${unseen ? ", new" : ""}`}
               >
                 <span
-                  className={`rounded-avatar p-[2.5px] ${
+                  className={`rounded-full p-0.5 ${
                     unseen ? "bg-primary" : "bg-hairline"
                   }`}
                 >
-                  <span className="block rounded-avatar bg-surface p-[2.5px]">
+                  <span className="block rounded-full bg-surface p-[3px]">
                     <Avatar src={m.profilePic} name={m.username} size={60} />
                   </span>
                 </span>
                 <span
-                  className={`w-full truncate text-center text-xs ${unseen ? "text-ink-deep" : "text-steel"}`}
+                  className={`w-full truncate text-center text-[13px] ${unseen ? "font-semibold text-ink-deep" : "text-steel"}`}
                 >
                   {isMe ? "You" : m.username}
                 </span>

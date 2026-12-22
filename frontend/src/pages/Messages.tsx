@@ -10,6 +10,7 @@ import {
 } from "../schemas/messages";
 import { Link, useLocation } from "react-router-dom";
 import Avatar from "../components/Avatar";
+import CountBadge from "../components/CountBadge";
 import { ArrowLeft, MessageCircle, Send } from "lucide-react";
 import {
   clockTime,
@@ -172,22 +173,24 @@ export default function Messages() {
   const showChat = !!selectedConversationId;
 
   return (
-    <div className="flex h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] w-full overflow-hidden bg-surface md:my-5 md:h-[calc(100dvh-100px)] md:max-w-[960px] md:rounded-lg md:border md:border-hairline">
+    <div className="flex h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] w-full overflow-hidden bg-surface md:h-dvh">
       {/* Conversation list */}
       <div
-        className={`${showChat ? "hidden md:flex" : "flex"} w-full flex-col border-r border-hairline-soft bg-surface md:w-[340px] md:shrink-0`}
+        className={`${showChat ? "hidden md:flex" : "flex"} w-full flex-col border-hairline bg-panel md:w-[300px] md:shrink-0 md:border-r lg:w-[340px]`}
       >
-        <div className="flex min-h-14 items-center border-b border-hairline-soft px-4">
-          <h1 className="text-xl font-bold">Messages</h1>
+        <div className="flex items-center px-5 pb-2 pt-5 md:pt-6">
+          <h1 className="text-[26px] leading-tight tracking-[-0.025em] md:text-[30px]">
+            Messages
+          </h1>
         </div>
 
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto py-3">
           {following.length > 0 && (
             <div>
-              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-stone">
+              <p className="mb-3 px-5 text-sm font-semibold text-steel">
                 Start a chat
               </p>
-              <div className="flex gap-4 overflow-x-auto pb-1">
+              <div className="flex gap-4 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
                 {following.map((u) => (
                   <button
                     key={u.followingId}
@@ -195,12 +198,7 @@ export default function Messages() {
                     className="flex shrink-0 flex-col items-center gap-1.5"
                   >
                     <span className="rounded-full p-0.5 ring-2 ring-primary/30 transition hover:ring-primary">
-                      <Avatar
-                        round
-                        src={u.profilePic}
-                        name={u.username}
-                        size={52}
-                      />
+                      <Avatar src={u.profilePic} name={u.username} size={52} />
                     </span>
                     <span className="max-w-14 truncate text-center text-xs text-charcoal">
                       {u.username}
@@ -212,55 +210,50 @@ export default function Messages() {
           )}
 
           <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-stone">
-              Recent
-            </p>
+            <p className="mb-2 px-5 text-sm font-semibold text-steel">Recent</p>
             {conversations.length === 0 ? (
-              <p className="text-sm text-steel">
+              <p className="px-5 text-sm text-steel">
                 {following.length > 0
                   ? "No conversations yet. Pick someone above to start one."
                   : "No conversations yet. Follow people to start chatting."}
               </p>
             ) : (
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col">
                 {conversations.map((conv) => (
                   <button
                     key={conv.id}
                     onClick={() => setSelectedConversationId(conv.id)}
-                    className={`flex items-center gap-3 rounded-lg p-3 text-left transition-colors ${
+                    className={`flex items-center gap-3 border-y px-5 py-3 text-left transition-colors ${
                       selectedConversationId === conv.id
-                        ? "bg-surface-soft"
-                        : "hover:bg-surface-soft"
+                        ? "border-hairline bg-surface"
+                        : "border-transparent hover:bg-surface-strong/50"
                     }`}
                   >
                     <Avatar
-                      round
                       src={conv.otherUser.profilePic}
                       name={conv.otherUser.username}
                       size={48}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="truncate text-sm font-bold text-ink-deep">
+                        <p className="truncate text-[15px] font-semibold text-ink-deep">
                           {conv.otherUser.username}
                         </p>
                         {conv.lastMessage && (
-                          <span className="shrink-0 text-[11px] text-stone">
+                          <span className="shrink-0 text-xs text-steel">
                             {timeAgo(conv.lastMessage.createdAt)}
                           </span>
                         )}
                       </div>
-                      <p className="truncate text-xs text-steel">
+                      <p
+                        className={`truncate text-sm ${conv.unreadCount > 0 ? "font-semibold text-ink-deep" : "text-steel"}`}
+                      >
                         {conv.lastMessage
                           ? conv.lastMessage.content
                           : "No messages yet"}
                       </p>
                     </div>
-                    {conv.unreadCount > 0 && (
-                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white">
-                        {conv.unreadCount}
-                      </span>
-                    )}
+                    <CountBadge count={conv.unreadCount} className="shrink-0" />
                   </button>
                 ))}
               </div>
@@ -271,11 +264,11 @@ export default function Messages() {
 
       {/* Chat pane */}
       <div
-        className={`${showChat ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col bg-surface`}
+        className={`${showChat ? "fixed inset-0 z-50 flex pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:pb-0" : "hidden md:flex"} min-w-0 flex-1 flex-col bg-surface`}
       >
         {selectedConversation ? (
           <>
-            <div className="flex items-center gap-3 border-b border-hairline-soft bg-surface p-4">
+            <div className="flex items-center gap-3 border-b border-hairline bg-surface px-3 py-3.5 md:px-7">
               <button
                 onClick={() => setSelectedConversationId(null)}
                 aria-label="Back to conversations"
@@ -288,10 +281,9 @@ export default function Messages() {
                 className="flex min-w-0 items-center gap-3"
               >
                 <Avatar
-                  round
                   src={selectedConversation.otherUser.profilePic}
                   name={selectedConversation.otherUser.username}
-                  size={40}
+                  size={44}
                 />
                 <span className="min-w-0">
                   <span className="block truncate text-base font-bold text-ink-deep hover:underline">
@@ -304,7 +296,7 @@ export default function Messages() {
               </Link>
             </div>
 
-            <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-5">
+            <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4 md:px-7">
               {messages.map((msg, i) => {
                 const isMe = msg.senderId === Number(user?.userId);
                 const prev = messages[i - 1];
@@ -324,21 +316,31 @@ export default function Messages() {
                 return (
                   <Fragment key={msg.id}>
                     {newDay && (
-                      <div className="my-2 flex items-center gap-3 text-xs font-semibold text-stone">
-                        <div className="h-px flex-1 bg-hairline-soft" />
+                      <div className="my-3 flex items-center gap-3 text-sm font-bold text-charcoal">
+                        <span className="h-[9px] w-[9px] rounded-[2px] bg-primary" />
                         {dayLabel(msg.createdAt)}
-                        <div className="h-px flex-1 bg-hairline-soft" />
+                        <span className="h-px flex-1 bg-hairline" />
                       </div>
                     )}
                     <div
-                      className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
+                      className={`relative flex flex-col ${isMe ? "items-end" : "items-start pl-[42px]"} ${endsRun ? "mb-2.5" : ""}`}
                     >
+                      {/* Their picture sits beside the last bubble of a run. */}
+                      {!isMe && endsRun && (
+                        <span className="absolute bottom-[22px] left-0">
+                          <Avatar
+                            src={selectedConversation.otherUser.profilePic}
+                            name={selectedConversation.otherUser.username}
+                            size={32}
+                          />
+                        </span>
+                      )}
                       <div
                         title={fullDate(msg.createdAt)}
-                        className={`max-w-[75%] whitespace-pre-wrap break-words rounded-lg px-4 py-2.5 text-sm shadow-sm ${
+                        className={`max-w-[75%] whitespace-pre-wrap break-words rounded-lg px-[15px] py-2.5 text-[15px] leading-[1.45] ${
                           isMe
-                            ? "rounded-br-md bg-gradient-to-br from-primary to-primary-deep text-white"
-                            : "rounded-bl-md bg-surface-soft text-ink-deep"
+                            ? "bg-[#1d4ed8] text-white"
+                            : "bg-surface-soft text-ink-deep"
                         }`}
                       >
                         {msg.content}
@@ -346,7 +348,7 @@ export default function Messages() {
                       {endsRun && (
                         <time
                           dateTime={msg.createdAt}
-                          className="mt-1 px-1 text-[11px] text-stone"
+                          className="mt-1 text-xs leading-[18px] text-steel"
                         >
                           {clockTime(msg.createdAt)}
                         </time>
@@ -362,7 +364,7 @@ export default function Messages() {
               />
             </div>
 
-            <div className="flex items-center gap-2 border-t border-hairline-soft bg-surface p-3">
+            <div className="flex items-center gap-2 border-t border-hairline bg-surface p-3 md:px-7 md:py-4">
               <input
                 type="text"
                 value={messageText}

@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Heart,
   Link2,
-  MessageCircle,
+  MessageSquare,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -17,7 +17,7 @@ import {
   POST_QUERY_KEYS,
   type CachedPosts,
 } from "../hooks/usePostList";
-import { fullDate, postTimestamp, timeAgo } from "../utils/timeAgo";
+import { fullDate, postTimestamp, timelineStamp } from "../utils/timeAgo";
 import { optimizeCloudinaryUrl } from "../utils/cloudinary";
 import { postUrl, shareLink } from "../utils/share";
 import { useToast } from "../context/ToastContext";
@@ -32,17 +32,15 @@ interface PostCardProps {
   currentUserId?: string | number;
   /** "detail" = the version at the top of a post page. */
   variant?: "feed" | "detail";
-  /** Kept so older callers still compile; every cached list is updated. */
-  queryKey?: unknown;
-  /** Inside an already-framed column (profile, tag page): no card border. */
-  bare?: boolean;
+  /** Last one in its list: the timeline stops here. */
+  last?: boolean;
 }
 
 export default function PostCard({
   post,
   currentUserId,
   variant = "feed",
-  bare = false,
+  last = false,
 }: PostCardProps) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -58,6 +56,8 @@ export default function PostCard({
     currentUserId != null && post.userId === Number(currentUserId);
   const profileHref = isOwner ? "/myprofile" : `/user/${post.userId}`;
   const postHref = `/post/${post.id}`;
+  // In the timeline the text column is already indented; the post page is not.
+  const pad = isDetail ? "px-4" : "";
   // Text sits above the photo, like a status update with an attachment.
   const textOnly = !post.imageUrl;
 
@@ -192,7 +192,7 @@ export default function PostCard({
   );
 
   const editor = (
-    <div className="px-4 pb-3">
+    <div className={`${pad} pb-3`}>
       <textarea
         className="input h-auto min-h-28 resize-y py-3"
         value={editContent}
@@ -227,7 +227,7 @@ export default function PostCard({
       onClick={onMediaClick}
       onDoubleClick={onMediaDoubleClick}
       aria-label="Open photo"
-      className="relative block w-full overflow-hidden bg-surface-soft [touch-action:manipulation]"
+      className="relative block w-full overflow-hidden rounded-lg bg-surface-soft [touch-action:manipulation]"
     >
       <img
         src={optimizeCloudinaryUrl(post.imageUrl, 1080)}
@@ -243,16 +243,16 @@ export default function PostCard({
   const text = post.content && (
     <div
       onDoubleClick={textOnly ? onMediaDoubleClick : undefined}
-      className="relative px-4 pb-3 [touch-action:manipulation]"
+      className={`relative ${pad} ${post.imageUrl ? "pb-3.5" : "pb-1"} [touch-action:manipulation]`}
     >
       <RichText
         text={post.content}
         className={`text-ink ${
           isDetail
             ? "text-[19px] leading-relaxed"
-            : textOnly
-              ? "text-[17px] leading-relaxed"
-              : "text-[15px] leading-relaxed"
+            : textOnly && post.content.length <= 140
+              ? "text-[18px] font-medium leading-snug tracking-[-0.01em] sm:text-[21px]"
+              : "text-[15px] leading-relaxed sm:text-base"
         }`}
       />
       {textOnly && heartBurst}
@@ -260,10 +260,12 @@ export default function PostCard({
   );
 
   const actionClass =
-    "flex h-10 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold tabular-nums transition hover:bg-surface-soft";
+    "flex h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold tabular-nums transition hover:bg-surface-soft";
 
   const actions = (
-    <div className="flex items-center gap-0.5 px-2 py-1.5">
+    <div
+      className={`flex items-center gap-1 ${isDetail ? "px-1.5 py-1" : "-ml-2.5"}`}
+    >
       <button
         type="button"
         onClick={toggleLike}
@@ -287,40 +289,18 @@ export default function PostCard({
         aria-label={`${post.commentsCount} ${post.commentsCount === 1 ? "comment" : "comments"}`}
         className={`${actionClass} text-charcoal`}
       >
-        <MessageCircle size={20} strokeWidth={2} />
+        <MessageSquare size={20} strokeWidth={2} />
         {post.commentsCount > 0 && post.commentsCount.toLocaleString()}
       </Link>
     </div>
   );
 
-  const header = (
-    <div className="flex items-center gap-3 px-4 pb-2.5 pt-3.5">
-      <Link to={profileHref} aria-label={`${post.username}'s profile`}>
-        <Avatar src={post.profilePic} name={post.username} size={40} />
-      </Link>
-      <div className="min-w-0 flex-1 leading-tight">
-        <Link
-          to={profileHref}
-          className="block truncate text-[15px] font-semibold text-ink-deep hover:underline"
-        >
-          {post.username}
-        </Link>
-        <Link
-          to={postHref}
-          className="text-[13px] text-steel hover:underline"
-          title={fullDate(post.createdAt)}
-        >
-          <time dateTime={post.createdAt}>
-            {isDetail ? postTimestamp(post.createdAt) : timeAgo(post.createdAt)}
-          </time>
-        </Link>
-      </div>
-      <Menu
-        label="Post options"
-        trigger={<MoreHorizontal size={20} />}
-        items={menuItems}
-      />
-    </div>
+  const options = (
+    <Menu
+      label="Post options"
+      trigger={<MoreHorizontal size={20} />}
+      items={menuItems}
+    />
   );
 
   const lightbox = lightboxOpen && post.imageUrl && (
@@ -331,24 +311,89 @@ export default function PostCard({
     />
   );
 
-  const frame =
-    isDetail || bare
-      ? "border-b border-hairline-soft bg-surface"
-      : "overflow-hidden border-b border-hairline-soft bg-surface sm:mb-4 sm:rounded-lg sm:border sm:border-hairline";
-
-  return (
-    <article className={frame}>
-      {header}
+  const body = (
+    <>
       {isEditing ? (
         editor
       ) : (
         <>
           {text}
-          {photo}
+          {photo && <div className={pad}>{photo}</div>}
         </>
       )}
       {actions}
       {lightbox}
+    </>
+  );
+
+  if (isDetail)
+    return (
+      <article className="border-b border-hairline">
+        <div className="flex items-center gap-3 px-4 pb-3 pt-4">
+          <Link to={profileHref} aria-label={`${post.username}'s profile`}>
+            <Avatar src={post.profilePic} name={post.username} size={44} />
+          </Link>
+          <div className="min-w-0 flex-1 leading-tight">
+            <Link
+              to={profileHref}
+              className="block truncate text-base font-bold text-ink-deep hover:underline"
+            >
+              {post.username}
+            </Link>
+            <time
+              dateTime={post.createdAt}
+              title={fullDate(post.createdAt)}
+              className="text-[13px] text-steel"
+            >
+              {postTimestamp(post.createdAt)}
+            </time>
+          </div>
+          {options}
+        </div>
+        {body}
+      </article>
+    );
+
+  // Timeline: picture and time on a line down the left, the post beside it.
+  return (
+    <article className="flex gap-3 px-4 sm:gap-[18px] sm:px-0">
+      <div className="flex w-[52px] shrink-0 flex-col items-center sm:w-16">
+        <Link to={profileHref} aria-label={`${post.username}'s profile`}>
+          <Avatar
+            src={post.profilePic}
+            name={post.username}
+            size={44}
+            className="max-sm:!h-9 max-sm:!w-9"
+          />
+        </Link>
+        <Link
+          to={postHref}
+          title={fullDate(post.createdAt)}
+          className="mt-1.5 text-center text-xs font-semibold tabular-nums leading-[1.35] text-steel hover:underline"
+        >
+          <time dateTime={post.createdAt}>
+            {timelineStamp(post.createdAt).map((line) => (
+              <span key={line} className="block whitespace-nowrap">
+                {line}
+              </span>
+            ))}
+          </time>
+        </Link>
+        {!last && <span className="mt-2 w-0.5 flex-1 bg-hairline" />}
+      </div>
+      <div className="min-w-0 flex-1 pb-4 sm:pb-6">
+        {/* Same height as the picture, so the name sits level with it. */}
+        <div className="flex h-9 items-center justify-between gap-2 sm:h-11">
+          <Link
+            to={profileHref}
+            className="truncate text-base font-bold text-ink-deep hover:underline"
+          >
+            {post.username}
+          </Link>
+          <div className="-mr-2.5 shrink-0">{options}</div>
+        </div>
+        {body}
+      </div>
     </article>
   );
 }

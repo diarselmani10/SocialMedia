@@ -7,8 +7,6 @@ interface AvatarProps {
   name: string;
   size?: number;
   className?: string;
-  /** Circle instead of the default rounded square (used in chat). */
-  round?: boolean;
 }
 
 export default function Avatar({
@@ -16,9 +14,7 @@ export default function Avatar({
   name,
   size = 40,
   className = "",
-  round = false,
 }: AvatarProps) {
-  const shape = round ? "rounded-full" : "rounded-avatar";
   const [failed, setFailed] = useState(false);
   const style = { width: size, height: size };
 
@@ -32,7 +28,7 @@ export default function Avatar({
         loading="lazy"
         onError={() => setFailed(true)}
         style={style}
-        className={`shrink-0 ${shape} bg-surface-soft object-cover ${className}`}
+        className={`shrink-0 rounded-full bg-surface-soft object-cover ${className}`}
       />
     );
   }
@@ -41,7 +37,7 @@ export default function Avatar({
     <span
       aria-hidden="true"
       style={{ ...style, fontSize: Math.max(11, size * 0.42) }}
-      className={`inline-flex shrink-0 select-none items-center justify-center ${shape} bg-gradient-to-br font-bold text-white ${gradientFor(name)} ${className}`}
+      className={`inline-flex shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-br font-bold text-white ${gradientFor(name)} ${className}`}
     >
       {name.charAt(0).toUpperCase() || "?"}
     </span>

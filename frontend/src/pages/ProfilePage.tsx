@@ -54,12 +54,10 @@ function Stat({
 }) {
   const body = (
     <>
-      <strong className="block text-[17px] font-bold text-ink-deep sm:inline sm:text-base">
+      <strong className="block text-[17px] font-bold text-ink-deep sm:inline sm:text-[26px] sm:tracking-[-0.02em]">
         {value.toLocaleString()}
       </strong>{" "}
-      <span className="text-[13px] text-steel sm:text-base sm:text-ink">
-        {label}
-      </span>
+      <span className="text-[13px] text-steel sm:text-sm">{label}</span>
     </>
   );
   return to ? (
@@ -301,7 +299,7 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
 
   if (isLoading || isError || !profile)
     return (
-      <div className="w-full max-w-[935px]">
+      <div className="w-full min-w-0">
         {topBar}
         {isLoading ? (
           <div className="flex justify-center py-20">
@@ -399,214 +397,230 @@ export default function ProfilePage({ own = false }: { own?: boolean }) {
   );
 
   return (
-    <div className="w-full max-w-[935px] pb-6">
+    <div className="w-full min-w-0 pb-6">
       {topBar}
 
       {/* Header: navy band (dark tokens) with avatar, name, actions and counts */}
       <section
         data-theme="dark"
-        className="bg-bar px-4 pb-6 pt-5 text-ink sm:mt-5 sm:rounded-lg sm:px-8 sm:pb-8 sm:pt-8"
+        className="bg-band px-4 pb-6 pt-5 text-ink md:px-12 md:pb-9 md:pt-12"
       >
-        <div className="flex items-center gap-6 sm:items-start sm:gap-10">
-          <span className="hidden sm:block">
-            <Avatar
-              src={profile.profilePic}
-              name={profile.username}
-              size={128}
-            />
-          </span>
-          <span className="sm:hidden">
-            <Avatar
-              src={profile.profilePic}
-              name={profile.username}
-              size={84}
-            />
-          </span>
+        <div className="mx-auto max-w-[1100px]">
+          <div className="flex items-center gap-6 sm:gap-8">
+            <span className="hidden sm:block">
+              <Avatar
+                src={profile.profilePic}
+                name={profile.username}
+                size={148}
+                className="ring-[5px] ring-white"
+              />
+            </span>
+            <span className="sm:hidden">
+              <Avatar
+                src={profile.profilePic}
+                name={profile.username}
+                size={84}
+              />
+            </span>
 
-          <div className="min-w-0 flex-1 sm:pt-2">
-            <div className="hidden flex-wrap items-center gap-3 sm:flex">
-              <h1 className="mr-3 truncate text-[28px] font-bold leading-none tracking-[-0.02em]">
-                {profile.username}
-                {profile.isPrivate && (
-                  <Lock
-                    size={18}
-                    className="ml-2 inline align-baseline text-steel"
-                    aria-label="Private account"
-                  />
-                )}
-              </h1>
-              {buttons}
-            </div>
-            <div className="flex justify-around gap-6 sm:mt-6 sm:justify-start sm:gap-10">
-              <Stat
-                value={profile.postsCount}
-                label={profile.postsCount === 1 ? "post" : "posts"}
-              />
-              <Stat
-                value={profile.followersCount}
-                label={profile.followersCount === 1 ? "follower" : "followers"}
-                to={isOwner ? "/followers" : undefined}
-              />
-              <Stat
-                value={profile.followingCount}
-                label="following"
-                to={isOwner ? "/following" : undefined}
-              />
-            </div>
-            <div className="mt-5 hidden sm:block">
-              <ProfileBio profile={profile} isOwner={isOwner} />
+            <div className="min-w-0 flex-1 ">
+              <div className="hidden flex-wrap items-center gap-3 sm:flex">
+                <h1 className="mr-auto truncate text-[34px] font-bold leading-tight tracking-[-0.03em] lg:text-[44px]">
+                  {profile.username}
+                  {profile.isPrivate && (
+                    <Lock
+                      size={18}
+                      className="ml-2 inline align-baseline text-steel"
+                      aria-label="Private account"
+                    />
+                  )}
+                </h1>
+                {buttons}
+              </div>
+              <div className="flex justify-around gap-6 sm:mt-4 sm:justify-start sm:gap-8">
+                <Stat
+                  value={profile.postsCount}
+                  label={profile.postsCount === 1 ? "post" : "posts"}
+                />
+                <Stat
+                  value={profile.followersCount}
+                  label={
+                    profile.followersCount === 1 ? "follower" : "followers"
+                  }
+                  to={isOwner ? "/followers" : undefined}
+                />
+                <Stat
+                  value={profile.followingCount}
+                  label="following"
+                  to={isOwner ? "/following" : undefined}
+                />
+              </div>
+              <div className="mt-5 hidden sm:block">
+                <ProfileBio profile={profile} isOwner={isOwner} />
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Phone: bio and buttons below the avatar row */}
-        <div className="mt-4 sm:hidden">
-          <p className="font-display text-xl font-bold tracking-[-0.02em]">
-            {profile.username}
-          </p>
-          <ProfileBio profile={profile} isOwner={isOwner} />
-          <div className="mt-4 flex gap-2">{buttons}</div>
+          {/* Phone: bio and buttons below the avatar row */}
+          <div className="mt-4 sm:hidden">
+            <p className="font-display text-xl font-bold tracking-[-0.02em]">
+              {profile.username}
+            </p>
+            <ProfileBio profile={profile} isOwner={isOwner} />
+            <div className="mt-4 flex gap-2">{buttons}</div>
+          </div>
         </div>
       </section>
 
-      {profile.blockedByYou ? (
-        <div className="mt-5 flex flex-col items-center gap-3 rounded-lg border border-hairline bg-surface px-6 py-14 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
-            <ShieldOff size={28} strokeWidth={1.6} />
-          </span>
-          <h2 className="font-display text-2xl font-bold">
-            You blocked @{profile.username}
-          </h2>
-          <p className="max-w-xs text-[15px] text-steel">
-            They can't message you, follow you or see your posts. Unblock them
-            to change that.
-          </p>
-        </div>
-      ) : !canSeePosts ? (
-        <div className="mt-5 flex flex-col items-center gap-3 rounded-lg border border-hairline bg-surface px-6 py-14 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
-            <Lock size={28} strokeWidth={1.6} />
-          </span>
-          <h2 className="font-display text-2xl font-bold">
-            This account is private
-          </h2>
-          <p className="max-w-xs text-[15px] text-steel">
-            {profile.isFollowing === "pending"
-              ? "Your follow request is waiting for approval."
-              : "Follow this account to see their photos and posts."}
-          </p>
-        </div>
-      ) : (
-        <>
-          {/* Grid / list switch */}
-          <div
-            role="tablist"
-            className="mb-4 flex justify-center gap-14 border-b border-hairline bg-surface sm:mb-5 sm:bg-transparent"
-          >
-            {TABS.map(({ id: tabId, label, icon: Icon }) => {
-              const active = tab === tabId;
-              return (
-                <button
-                  key={tabId}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() =>
-                    setSearch(tabId === "list" ? { tab: "list" } : {}, {
-                      replace: true,
-                    })
-                  }
-                  className={`-mb-px flex items-center gap-2 border-b-2 py-3.5 text-sm font-semibold transition ${
-                    active
-                      ? "border-primary text-ink-deep"
-                      : "border-transparent text-steel hover:text-ink-deep"
-                  }`}
-                >
-                  <Icon size={16} strokeWidth={2.2} />
-                  {label}
-                </button>
-              );
-            })}
+      <div className="mx-auto max-w-[1196px] md:px-12">
+        {profile.blockedByYou ? (
+          <div className="mt-5 flex flex-col items-center gap-3 rounded-lg border border-hairline bg-surface px-6 py-14 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
+              <ShieldOff size={28} strokeWidth={1.6} />
+            </span>
+            <h2 className="font-display text-2xl font-bold">
+              You blocked @{profile.username}
+            </h2>
+            <p className="max-w-xs text-[15px] text-steel">
+              They can't message you, follow you or see your posts. Unblock them
+              to change that.
+            </p>
           </div>
+        ) : !canSeePosts ? (
+          <div className="mt-5 flex flex-col items-center gap-3 rounded-lg border border-hairline bg-surface px-6 py-14 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
+              <Lock size={28} strokeWidth={1.6} />
+            </span>
+            <h2 className="font-display text-2xl font-bold">
+              This account is private
+            </h2>
+            <p className="max-w-xs text-[15px] text-steel">
+              {profile.isFollowing === "pending"
+                ? "Your follow request is waiting for approval."
+                : "Follow this account to see their photos and posts."}
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Grid / list switch */}
+            <div
+              role="tablist"
+              className="mb-0.5 flex justify-center gap-14 border-b border-hairline md:mb-6 md:mt-2.5 md:justify-start md:gap-7"
+            >
+              {TABS.map(({ id: tabId, label, icon: Icon }) => {
+                const active = tab === tabId;
+                return (
+                  <button
+                    key={tabId}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() =>
+                      setSearch(tabId === "list" ? { tab: "list" } : {}, {
+                        replace: true,
+                      })
+                    }
+                    className={`-mb-px flex items-center gap-2 border-b-[3px] py-3.5 text-[15px] font-semibold transition ${
+                      active
+                        ? "border-primary text-ink-deep"
+                        : "border-transparent text-steel hover:text-ink-deep"
+                    }`}
+                  >
+                    <Icon size={16} strokeWidth={2.2} />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
 
-          {posts.isLoading ? (
-            <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
-              {Array.from({ length: 6 }, (_, i) => (
-                <div
-                  key={i}
-                  className="aspect-square animate-pulse bg-surface-soft"
-                />
-              ))}
-            </div>
-          ) : posts.posts.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
-                <Camera size={30} strokeWidth={1.6} />
-              </span>
-              <h2 className="font-display text-2xl font-bold">
-                {isOwner ? "Share your first post" : "No posts yet"}
-              </h2>
-              <p className="max-w-xs text-[15px] text-steel">
-                {isOwner
-                  ? "Photos and posts you share will show up on your profile."
-                  : `When ${profile.username} posts, you'll see it here.`}
-              </p>
-            </div>
-          ) : tab === "grid" ? (
-            <div className="grid grid-cols-3 gap-0.5 overflow-hidden sm:gap-1 sm:rounded-lg">
-              {posts.posts.map((p) => (
-                <Link
-                  key={p.id}
-                  to={`/post/${p.id}`}
-                  className="group relative block aspect-square overflow-hidden bg-surface-soft"
-                  aria-label={`Post: ${p.content.slice(0, 60) || "photo"}`}
-                >
-                  {p.imageUrl ? (
-                    <img
-                      src={optimizeCloudinaryUrl(p.imageUrl, 500, 500)}
-                      alt=""
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <TextTile post={p} interactive={false} />
-                  )}
-                  {/* Counts on hover, desktop */}
-                  <span className="absolute inset-0 hidden items-center justify-center gap-6 bg-black/35 text-[15px] font-bold text-white group-hover:flex">
-                    <span className="flex items-center gap-1.5">
-                      <Heart size={20} className="fill-white" /> {p.likesCount}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <MessageCircle
-                        size={20}
-                        className="-scale-x-100 fill-white"
-                      />{" "}
-                      {p.commentsCount}
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="mx-auto max-w-[600px] overflow-hidden sm:rounded-lg sm:border sm:border-hairline">
-              {posts.posts.map((p) => (
-                <PostCard
-                  key={p.id}
-                  post={p}
-                  currentUserId={user?.userId}
-                  bare
-                />
-              ))}
-            </div>
-          )}
+            {posts.isLoading ? (
+              <div className="grid grid-cols-3 gap-0.5 sm:gap-1">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <div
+                    key={i}
+                    className="aspect-square animate-pulse bg-surface-soft"
+                  />
+                ))}
+              </div>
+            ) : posts.posts.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-ink-deep text-ink-deep">
+                  <Camera size={30} strokeWidth={1.6} />
+                </span>
+                <h2 className="font-display text-2xl font-bold">
+                  {isOwner ? "Share your first post" : "No posts yet"}
+                </h2>
+                <p className="max-w-xs text-[15px] text-steel">
+                  {isOwner
+                    ? "Photos and posts you share will show up on your profile."
+                    : `When ${profile.username} posts, you'll see it here.`}
+                </p>
+              </div>
+            ) : tab === "grid" ? (
+              <div className="grid grid-cols-3 gap-0.5 md:gap-2.5">
+                {posts.posts.map((p, i) => {
+                  // The newest photo is shown big, with two beside it.
+                  const big = i === 0 && !!p.imageUrl && posts.posts.length > 2;
+                  return (
+                    <Link
+                      key={p.id}
+                      to={`/post/${p.id}`}
+                      className={`group relative block overflow-hidden bg-surface-soft md:rounded-md ${big ? "col-span-2 row-span-2" : "aspect-square md:aspect-[3/2]"}`}
+                      aria-label={`Post: ${p.content.slice(0, 60) || "photo"}`}
+                    >
+                      {p.imageUrl ? (
+                        <img
+                          src={optimizeCloudinaryUrl(
+                            p.imageUrl,
+                            big ? 1000 : 500,
+                            big ? 1000 : 500,
+                          )}
+                          alt=""
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : (
+                        <TextTile post={p} interactive={false} />
+                      )}
+                      {/* Counts on hover, desktop */}
+                      <span className="absolute inset-0 hidden items-center justify-center gap-6 bg-black/35 text-[15px] font-bold text-white group-hover:flex">
+                        <span className="flex items-center gap-1.5">
+                          <Heart size={20} className="fill-white" />{" "}
+                          {p.likesCount}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <MessageCircle
+                            size={20}
+                            className="-scale-x-100 fill-white"
+                          />{" "}
+                          {p.commentsCount}
+                        </span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="max-w-[660px] pt-4 md:pt-0">
+                {posts.posts.map((p, i) => (
+                  <PostCard
+                    key={p.id}
+                    post={p}
+                    currentUserId={user?.userId}
+                    last={!posts.hasNextPage && i === posts.posts.length - 1}
+                  />
+                ))}
+              </div>
+            )}
 
-          <FeedEnd
-            hasNextPage={!!posts.hasNextPage}
-            isFetchingNextPage={posts.isFetchingNextPage}
-            fetchNextPage={() => posts.fetchNextPage()}
-            isEmpty={posts.posts.length === 0}
-          />
-        </>
-      )}
+            <FeedEnd
+              hasNextPage={!!posts.hasNextPage}
+              isFetchingNextPage={posts.isFetchingNextPage}
+              fetchNextPage={() => posts.fetchNextPage()}
+              isEmpty={posts.posts.length === 0}
+            />
+          </>
+        )}
+      </div>
 
       {isOwner && editing && (
         <EditProfileModal

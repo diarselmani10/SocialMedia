@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Avatar from "./Avatar";
 import FollowButton from "./FollowButton";
+import SearchBox from "./SearchBox";
 import { useSuggestions, useTrendingTags } from "../hooks/useSuggestions";
 
 export function TrendingList({ limit = 6 }: { limit?: number }) {
@@ -8,11 +9,11 @@ export function TrendingList({ limit = 6 }: { limit?: number }) {
 
   if (isLoading)
     return (
-      <div className="space-y-3 px-4 pb-4">
+      <div className="space-y-3">
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className="h-9 animate-pulse rounded-md bg-surface-soft"
+            className="h-9 animate-pulse rounded-md bg-surface-strong"
           />
         ))}
       </div>
@@ -20,32 +21,41 @@ export function TrendingList({ limit = 6 }: { limit?: number }) {
 
   if (tags.length === 0)
     return (
-      <p className="px-4 pb-4 text-sm text-steel">
+      <p className="text-sm text-steel">
         Nothing trending yet. Add a hashtag like{" "}
         <span className="font-semibold text-primary-deep">#hello</span> to your
         next post.
       </p>
     );
 
+  const most = Math.max(...tags.map((t) => t.peopleCount), 1);
+
   return (
-    <ol className="pb-2">
-      {tags.map((t, i) => (
+    <ol className="space-y-4">
+      {tags.map((t) => (
         <li key={t.tag}>
           <Link
             to={`/tag/${encodeURIComponent(t.tag)}`}
-            className="flex items-baseline gap-3 px-4 py-2 transition hover:bg-surface-soft"
+            className="group block"
+            title={`${t.postCount} ${t.postCount === 1 ? "post" : "posts"}`}
           >
-            <span className="w-6 shrink-0 text-sm font-bold tabular-nums text-stone">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-[15px] font-semibold text-ink-deep">
+            <span className="flex items-baseline justify-between gap-3">
+              <span className="truncate text-[15px] font-semibold text-ink-deep group-hover:underline">
                 #{t.tag}
               </span>
-              <span className="block text-[13px] text-stone">
-                {t.postCount} {t.postCount === 1 ? "post" : "posts"} by{" "}
+              <span className="shrink-0 text-[13px] text-steel">
                 {t.peopleCount} {t.peopleCount === 1 ? "person" : "people"}
               </span>
+            </span>
+            {/* How this tag compares with the busiest one */}
+            <span
+              aria-hidden="true"
+              className="mt-1.5 block h-1 rounded-sm bg-surface-strong"
+            >
+              <span
+                className="block h-1 rounded-sm bg-primary"
+                style={{ width: `${(t.peopleCount / most) * 100}%` }}
+              />
             </span>
           </Link>
         </li>
@@ -54,7 +64,7 @@ export function TrendingList({ limit = 6 }: { limit?: number }) {
   );
 }
 
-/** Right column on wide screens: search, trending hashtags, who to follow. */
+/** Right column on wide screens: search, trending hashtags, people to follow. */
 export default function RightSidebar({
   hideTrending = false,
 }: {
@@ -63,25 +73,36 @@ export default function RightSidebar({
   const { data: suggestions = [] } = useSuggestions();
 
   return (
-    <aside className="hidden w-[300px] shrink-0 pl-6 lg:block">
-      <div className="sticky top-[60px] space-y-4 py-5">
+    <aside className="hidden w-[300px] shrink-0 bg-panel lg:block">
+      <div className="sticky top-0 space-y-8 px-6 py-6">
+        <SearchBox />
+
         {!hideTrending && (
-          <section className="overflow-hidden rounded-lg border border-hairline bg-surface">
-            <h2 className="panel-label px-4 pb-1.5 pt-4">Trending this week</h2>
-            <TrendingList />
+          <section>
+            <h2 className="mb-4 text-[17px]">Trending this week</h2>
+            <TrendingList limit={4} />
           </section>
         )}
 
         {suggestions.length > 0 && (
-          <section className="overflow-hidden rounded-lg border border-hairline bg-surface">
-            <h2 className="panel-label px-4 pb-1.5 pt-4">Who to follow</h2>
-            <ul>
+          <section>
+            <div className="mb-4 flex items-baseline justify-between">
+              <h2 className="text-[17px]">People to follow</h2>
+              <Link
+                to="/explore?tab=people"
+                className="text-[13px] font-semibold text-primary-deep hover:underline"
+              >
+                See all
+              </Link>
+            </div>
+            <ul className="space-y-4">
               {suggestions.slice(0, hideTrending ? 6 : 3).map((person) => (
-                <li
-                  key={person.id}
-                  className="flex items-center gap-3 px-4 py-2.5"
-                >
-                  <Link to={`/user/${person.id}`} className="shrink-0">
+                <li key={person.id} className="flex items-center gap-3">
+                  <Link
+                    to={`/user/${person.id}`}
+                    className="shrink-0"
+                    aria-label={`${person.username}'s profile`}
+                  >
                     <Avatar
                       src={person.profilePic}
                       name={person.username}
@@ -95,10 +116,10 @@ export default function RightSidebar({
                     >
                       {person.username}
                     </Link>
-                    <p className="truncate text-[13px] text-stone">
+                    <p className="truncate text-[13px] text-steel">
                       {person.followsYou
                         ? "Follows you"
-                        : person.bio || `@${person.username}`}
+                        : person.bio || "New here"}
                     </p>
                   </div>
                   <FollowButton
@@ -110,16 +131,10 @@ export default function RightSidebar({
                 </li>
               ))}
             </ul>
-            <Link
-              to="/explore?tab=people"
-              className="block border-t border-hairline-soft px-4 py-3 text-sm font-semibold text-primary-deep transition hover:bg-surface-soft"
-            >
-              Show more
-            </Link>
           </section>
         )}
 
-        <p className="px-1 text-xs text-stone">
+        <p className="text-xs text-steel">
           © {new Date().getFullYear()} socialmedia
         </p>
       </div>

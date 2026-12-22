@@ -102,7 +102,7 @@ Phase checks: with more than 20 posts, scroll to the bottom and confirm the next
 
 ## Phase 9: Layout, look and messages
 
-- [x] **Desktop:** left sidebar, center column, right column (search, suggestions, hashtags). **Tablet:** icon rail. **Phone:** bottom tab bar plus a floating "new post" button.
+- [x] **Desktop:** left sidebar, center column, right column (search, suggestions, hashtags). **Tablet:** icon rail. **Phone:** bottom tab bar with "new post" in the middle.
 - [x] **Moments row:** rings for people you follow who posted a photo or short text in the last 48 hours, loaded from `GET /api/post/moments` so they don't depend on how far the feed is scrolled. Viewer with progress bars, auto-advance, tap and arrow-key navigation, and a "seen" state.
 - [x] **Feed text posts** show as plain text; grids show them as tiles.
 - [x] **Light, dark and system themes**, remembered per browser, with no flash on load.

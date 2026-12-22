@@ -9,9 +9,9 @@ export default function SuggestionsCarousel() {
   if (suggestions.length === 0) return null;
 
   return (
-    <section className="border-b border-hairline-soft bg-surface py-4 sm:mb-4 sm:rounded-lg sm:border sm:border-hairline lg:hidden">
+    <section className="mb-6 rounded-lg bg-panel py-4 lg:hidden">
       <div className="mb-3 flex items-center justify-between px-4">
-        <h2 className="panel-label">Suggested for you</h2>
+        <h2 className="text-base">Suggested for you</h2>
         <Link
           to="/explore?tab=people"
           className="text-sm font-semibold text-primary-deep hover:underline"

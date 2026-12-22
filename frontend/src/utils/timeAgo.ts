@@ -58,6 +58,27 @@ export function clockTime(iso: string): string {
   });
 }
 
+/**
+ * Lines shown under the picture on the timeline: "9:12 AM" today,
+ * "10:05 PM / Thu" this past week, "Dec 3" before that.
+ */
+export function timelineStamp(iso: string): string[] {
+  const date = new Date(iso);
+  if (dayLabel(iso) === "Today") return [clockTime(iso)];
+  if (Date.now() - date.getTime() < 6 * 86_400_000)
+    return [
+      clockTime(iso),
+      date.toLocaleDateString(undefined, { weekday: "short" }),
+    ];
+  const day = date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+  return date.getFullYear() === new Date().getFullYear()
+    ? [day]
+    : [day, String(date.getFullYear())];
+}
+
 /** Local calendar day, for grouping chat messages: "2026-12-18". */
 export function dayKey(iso: string): string {
   const d = new Date(iso);

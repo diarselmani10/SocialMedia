@@ -7,7 +7,7 @@ const TOKEN =
   /(https?:\/\/[^\s<>"]+)|(^|[^\p{L}\p{N}_])#([\p{L}\p{N}_]*\p{L}[\p{L}\p{N}_]*)|(^|[^\p{L}\p{N}_.@])@([\p{L}\p{N}_.]*[\p{L}\p{N}_])/gu;
 const TRAILING_PUNCTUATION = /[.,!?;:)\]'"]+$/;
 
-const linkClass = "font-medium text-primary-deep hover:underline";
+const linkClass = "font-semibold text-primary-deep hover:underline";
 
 function shortUrl(url: string): string {
   const bare = url.replace(/^https?:\/\/(www\.)?/, "");

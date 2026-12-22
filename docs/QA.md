@@ -198,7 +198,7 @@ Run these with the backend restarted **without** the `RateLimits__` overrides fr
 
 | ID | Steps | Expected |
 |---|---|---|
-| L-01 | Desktop 1440 / tablet 820 / phone 390 | Full sidebar / icon rail / bottom tab bar + floating new-post button; no sideways scrolling |
+| L-01 | Desktop 1440 / tablet 820 / phone 390 | Full sidebar / icon rail / bottom tab bar with new-post button in the middle; no sideways scrolling |
 | L-02 | Moments row: click a ring | Full-screen viewer with progress bars; advances on its own; arrow keys and taps move; Escape closes; ring turns grey once seen |
 | L-03 | Account menu → Dark, then reload | Dark theme kept; no flash of light theme on load |
 | L-04 | Set the computer to dark mode with theme = System | App follows the system |

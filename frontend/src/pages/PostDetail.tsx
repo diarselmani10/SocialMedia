@@ -160,7 +160,11 @@ export default function PostDetail() {
                     key={comment.id}
                     className="flex gap-3 border-b border-hairline-soft px-4 py-3"
                   >
-                    <Link to={href} className="shrink-0">
+                    <Link
+                      to={href}
+                      className="shrink-0"
+                      aria-label={`${comment.username}'s profile`}
+                    >
                       <Avatar
                         src={comment.profilePic}
                         name={comment.username}

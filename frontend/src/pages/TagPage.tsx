@@ -35,14 +35,16 @@ export default function TagPage() {
           </p>
         </div>
       ) : (
-        list.posts.map((post) => (
-          <PostCard
-            key={post.id}
-            post={post}
-            currentUserId={user?.userId}
-            bare
-          />
-        ))
+        <div className="pt-5">
+          {list.posts.map((post, i) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              currentUserId={user?.userId}
+              last={!list.hasNextPage && i === list.posts.length - 1}
+            />
+          ))}
+        </div>
       )}
       <FeedEnd
         hasNextPage={!!list.hasNextPage}

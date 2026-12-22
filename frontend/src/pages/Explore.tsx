@@ -42,8 +42,8 @@ export default function Explore() {
       {tab === "posts" ? (
         <ExploreMosaic />
       ) : tab === "trending" ? (
-        <section className="pt-3">
-          <p className="px-5 pb-1 text-sm text-steel">
+        <section className="px-4 pt-5">
+          <p className="pb-5 text-sm text-steel">
             Hashtags people are using right now
           </p>
           <TrendingList limit={20} />
@@ -74,7 +74,11 @@ export default function Explore() {
               key={person.id}
               className="flex items-center gap-3 border-b border-hairline-soft px-4 py-3"
             >
-              <Link to={`/user/${person.id}`} className="shrink-0">
+              <Link
+                to={`/user/${person.id}`}
+                className="shrink-0"
+                aria-label={`${person.username}'s profile`}
+              >
                 <Avatar
                   src={person.profilePic}
                   name={person.username}

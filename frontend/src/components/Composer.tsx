@@ -159,6 +159,44 @@ export default function Composer({
     (trimmed.length > 0 || !!imageFile) && !tooLong && !postMutation.isPending;
   const expanded = !compact || focused || content.length > 0 || !!imageFile;
 
+  const photoPicker = (
+    <label
+      className="icon-btn cursor-pointer text-primary hover:bg-primary-soft hover:text-primary"
+      title="Add a photo"
+    >
+      <ImagePlus size={20} />
+      <span className="sr-only">Add a photo</span>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/jpeg,image/png,image/gif,image/webp"
+        className="sr-only"
+        onChange={(e) => {
+          const file = e.target.files?.[0] ?? null;
+          if (file && file.size > 5 * 1024 * 1024) {
+            toast("Images must be 5 MB or smaller", "error");
+            e.target.value = "";
+            return;
+          }
+          setImage(file);
+        }}
+      />
+    </label>
+  );
+  const postButton = (
+    <button
+      type="button"
+      onClick={() => postMutation.mutate()}
+      disabled={!canPost}
+      className="btn-primary btn-compact h-9 px-5"
+    >
+      {postMutation.isPending ? (
+        <Loader2 size={16} className="animate-spin" />
+      ) : null}
+      Post
+    </button>
+  );
+
   return (
     <div className="flex gap-3">
       <Avatar src={profile?.profilePic} name={username} size={44} />
@@ -205,47 +243,20 @@ export default function Composer({
 
         {expanded && (
           <div className="mt-2 flex items-center justify-between gap-2 border-t border-hairline-soft pt-2">
-            <div className="-ml-2 flex items-center">
-              <label
-                className="icon-btn cursor-pointer text-primary hover:bg-primary-soft hover:text-primary"
-                title="Add a photo"
-              >
-                <ImagePlus size={20} />
-                <span className="sr-only">Add a photo</span>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/gif,image/webp"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null;
-                    if (file && file.size > 5 * 1024 * 1024) {
-                      toast("Images must be 5 MB or smaller", "error");
-                      e.target.value = "";
-                      return;
-                    }
-                    setImage(file);
-                  }}
-                />
-              </label>
-            </div>
+            <div className="-ml-2 flex items-center">{photoPicker}</div>
             <div className="flex items-center gap-3">
               {content.length > 0 && <CharRing length={content.length} />}
-              <button
-                type="button"
-                onClick={() => postMutation.mutate()}
-                disabled={!canPost}
-                className="btn-primary btn-compact h-9 px-5"
-              >
-                {postMutation.isPending ? (
-                  <Loader2 size={16} className="animate-spin" />
-                ) : null}
-                Post
-              </button>
+              {postButton}
             </div>
           </div>
         )}
       </div>
+      {!expanded && (
+        <div className="flex h-11 shrink-0 items-center gap-1.5">
+          {photoPicker}
+          {postButton}
+        </div>
+      )}
     </div>
   );
 }

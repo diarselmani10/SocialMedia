@@ -51,7 +51,7 @@ export default function FeedEnd({
           Load more
         </button>
       ) : (
-        <span>You're all caught up ✨</span>
+        <span>You're all caught up</span>
       )}
     </div>
   );
