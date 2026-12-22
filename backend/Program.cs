@@ -126,6 +126,8 @@ builder.Services.AddRateLimiter(options =>
 builder.Host.UseSerilog((context, config) =>
 {
     config.WriteTo.Console(new Serilog.Formatting.Json.JsonFormatter())
+          // Request logs include the full address, and chat sockets carry the login token in it.
+          .MinimumLevel.Override("Microsoft.AspNetCore.Hosting.Diagnostics", Serilog.Events.LogEventLevel.Warning)
           .Enrich.FromLogContext();
 });
 
@@ -227,5 +229,6 @@ app.UseAuthentication();
 app.UseRateLimiter(); // after authentication, so limits can be counted per user
 app.UseAuthorization();
 app.MapControllers();
-app.MapHub<ChatHub>("/hubs/chat");
+// Close chat sockets when their login expires; the site reconnects with a fresh token.
+app.MapHub<ChatHub>("/hubs/chat", o => o.CloseOnAuthenticationExpiration = true);
 app.Run();

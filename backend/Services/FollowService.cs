@@ -9,6 +9,8 @@ namespace backend.Services
 {
     public class FollowService : IFollowService
     {
+        public const int MaxSuggestions = 50;
+
         private readonly AppDbContext _context;
 
         public FollowService(AppDbContext context)
@@ -51,7 +53,15 @@ namespace backend.Services
                 });
             }
 
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException) when (_context.Follows.AsNoTracking()
+                .Any(f => f.FollowerId == userId && f.FollowingId == targetUserId))
+            {
+                return SendFollowResult.AlreadySent; // sent twice at once
+            }
             return instant ? SendFollowResult.Followed : SendFollowResult.Success;
         }
 
@@ -152,6 +162,10 @@ namespace backend.Services
                             !_context.Follows.Any(f => f.FollowerId == userId && f.FollowingId == u.Id) &&
                             !_context.Blocks.Any(b => (b.BlockerId == userId && b.BlockedId == u.Id) ||
                                                       (b.BlockerId == u.Id && b.BlockedId == userId)))
+                // Suggestions, not a directory: newest accounts only, so one request
+                // can't download everyone.
+                .OrderByDescending(u => u.Id)
+                .Take(MaxSuggestions)
                 .Select(u => new AvailableFriendDto
                 {
                     Id = u.Id,

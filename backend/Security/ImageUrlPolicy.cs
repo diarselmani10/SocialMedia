@@ -31,6 +31,10 @@ namespace backend.Security
             if (string.IsNullOrWhiteSpace(url)) return true;
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
                 return false;
+            // Browsers resolve "..", "%2e%2e" and "\\" before loading, which could step out of
+            // your Cloudinary folder into someone else's. Real upload addresses never have them.
+            if (url.Contains('\\') || Uri.UnescapeDataString(url).Split('/', '\\').Any(part => part is "." or ".."))
+                return false;
             return _prefixes.Any(p => url.StartsWith(p, StringComparison.OrdinalIgnoreCase));
         }
     }

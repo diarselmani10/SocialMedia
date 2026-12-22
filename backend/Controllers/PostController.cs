@@ -119,10 +119,13 @@ namespace backend.Controllers
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdatePost(int id, [FromBody] PostDto dto)
+        public async Task<IActionResult> UpdatePost(int id, [FromBody] PostDto dto, [FromServices] IImageUrlPolicy images)
         {
             int? userId = User.GetCurrentUserId();
             if (userId == null) return Unauthorized("Invalid user ID in token");
+
+            if (!images.IsAllowed(dto.ImageUrl))
+                return BadRequest("Use the photo button to add a picture; links to other websites aren't allowed.");
 
             var (result, updatedPost) = await _postService.UpdatePostAsync(id, userId.Value, dto);
 

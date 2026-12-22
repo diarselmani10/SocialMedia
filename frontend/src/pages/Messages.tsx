@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import api from "../Api";
-import { getAccessToken } from "../tokenStore";
+import api, { getFreshAccessToken } from "../Api";
 import { HUB_ORIGIN } from "../apiBase";
 import { Fragment, useState, useEffect } from "react";
 import { useAuth } from "../context/useAuth";
@@ -106,7 +105,7 @@ export default function Messages() {
 
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(`${HUB_ORIGIN}/hubs/chat`, {
-        accessTokenFactory: () => getAccessToken() ?? "",
+        accessTokenFactory: getFreshAccessToken,
       })
       .withAutomaticReconnect()
       .build();

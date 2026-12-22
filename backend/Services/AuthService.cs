@@ -50,7 +50,20 @@ namespace backend.Services
             };
 
             _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Someone took the name or email between the checks above and this save.
+                _context.Entry(user).State = EntityState.Detached;
+                if (await _context.Users.AnyAsync(u => u.Email.ToLower() == dto.Email.ToLower()))
+                    return RegisterResult.EmailAlreadyRegistered;
+                if (await _context.Users.AnyAsync(u => u.Username.ToLower() == dto.Username.ToLower()))
+                    return RegisterResult.UsernameTaken;
+                throw;
+            }
             _logger.LogInformation("User registered {UserId} {Username}", user.Id, user.Username);
 
             return RegisterResult.Success;
@@ -75,7 +88,7 @@ namespace backend.Services
             if (user == null || !passwordOk)
             {
                 _throttle?.RecordFailure(dto.Email);
-                _logger.LogWarning("Failed login attempt for {Email}", dto.Email);
+                _logger.LogWarning("Failed login attempt (user {UserId})", user?.Id); // no email address in the logs
                 return new LoginResult { Success = false };
             }
 
@@ -114,7 +127,15 @@ namespace backend.Services
 
             _context.RefreshTokens.Add(newRefreshTokenEntity);
             _context.RefreshTokens.Remove(tokenEntity);
-            await _context.SaveChangesAsync(); // single save instead of two round trips
+            try
+            {
+                await _context.SaveChangesAsync(); // single save instead of two round trips
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // The same token was used twice at once; only the first use counts.
+                return new RefreshResult { Success = false };
+            }
 
             return new RefreshResult
             {
@@ -166,8 +187,15 @@ namespace backend.Services
             }
             else if (user.GoogleId == null)
             {
-                // Existing email/password account — link the Google identity
+                // Existing email/password account — link the Google identity.
+                // Sign-up doesn't verify emails, so whoever set this password may not own
+                // the address. Google just proved who does: drop the old password and
+                // sessions, or an impostor could keep reading the real owner's account.
                 user.GoogleId = payload.Subject;
+                user.PasswordHash = null;
+                _context.RefreshTokens.RemoveRange(
+                    await _context.RefreshTokens.Where(rt => rt.UserId == user.Id).ToListAsync());
+                _logger.LogInformation("Google linked to user {UserId}; password sign-in removed", user.Id);
                 await _context.SaveChangesAsync();
             }
 
@@ -208,12 +236,18 @@ namespace backend.Services
 
         private async Task<string> GenerateUniqueUsernameAsync(string baseName)
         {
-            var candidate = baseName.Replace(" ", "").ToLower();
+            // Same rules as the sign-up form, so a Google display name can't contain odd
+            // characters or copy an existing username with different capitals.
+            var clean = new string(baseName.ToLowerInvariant()
+                .Where(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.').Take(24).ToArray());
+            if (clean.Length < 3) clean = "user" + clean;
+
+            var candidate = clean;
             var suffix = 0;
-            while (await _context.Users.AnyAsync(u => u.Username == candidate))
+            while (await _context.Users.AnyAsync(u => u.Username.ToLower() == candidate))
             {
                 suffix++;
-                candidate = $"{baseName.Replace(" ", "").ToLower()}{suffix}";
+                candidate = $"{clean}{suffix}";
             }
             return candidate;
         }

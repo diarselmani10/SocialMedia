@@ -1,4 +1,5 @@
 import axios from "axios";
+import { jwtDecode } from "jwt-decode";
 import { getAccessToken, setAccessToken } from "./tokenStore";
 import { API_ORIGIN } from "./apiBase";
 import {
@@ -45,6 +46,15 @@ export async function refreshAccessToken(): Promise<string> {
       });
   }
   return refreshPromise;
+}
+
+/** For the chat socket: the current token, or a new one if it's about to expire. */
+export async function getFreshAccessToken(): Promise<string> {
+  const token = getAccessToken();
+  const expiresAt = token ? (jwtDecode(token).exp ?? 0) * 1000 : 0;
+  return token && expiresAt > Date.now() + 30_000
+    ? token
+    : refreshAccessToken();
 }
 
 api.interceptors.response.use(

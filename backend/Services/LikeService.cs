@@ -50,7 +50,15 @@ namespace backend.Services
             }
 
             _context.Likes.Add(like);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException) when (_context.Likes.AsNoTracking()
+                .Any(l => l.UserId == userId && l.PostId == postId))
+            {
+                return LikeResult.AlreadyLiked; // liked twice at once
+            }
 
             return LikeResult.Success;
         }
